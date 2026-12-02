@@ -133,7 +133,7 @@
                 <h1>🍳 Sequence Gravity Kitchens</h1>
                 <div class="sub" id="levelName">LEVEL 1 — The First Order</div>
             </div>
-            <div class="sub">Phase 12: Score & Achievement System</div>
+            <div class="sub">Phase 13: Campaign Victory System</div>
         </header>
         <section class="hud">
             <div class="stat">Recipe: <b id="recipe">Garden Soup</b></div>
@@ -148,13 +148,15 @@
         <div class="controls">
             <button id="activate">E — Activate Station</button>
             <button id="rotate">Q — Rotate Gravity</button>
-            <button id="restart">↻ Restart</button>
+            <button id="restart">↻ Restart Level</button>
             <button id="nextLevel">Next Level →</button>
+            <button id="levelOne">Level 1</button>
+            <button id="levelTwo">Level 2</button>
         </div>
-        <div id="message">Complete stations, collect energy and earn stars!</div>
+        <div id="message">Complete both recipes to finish the campaign!</div>
         <div class="instructions">
             Arrow keys: Move · Q: Rotate gravity · E: Activate · R: Restart<br>
-            Station: +250 points · Energy orb: +100 points · Level completion: time and life bonuses.
+            Complete Garden Soup first, then master Volcanic Pasta to win the campaign.
         </div>
         <script>
             const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
@@ -176,12 +178,14 @@
                 }
             ];
             let li = 0, stations = [], player, step, lives, gi, done, keys, particles, obstacles, frame, cooldown, energy, energyTick, ingredients, unlocked = 1;
-            let score = 0, levelStart = 0, elapsed = 0, stars = 0;
+            let score = 0, stars = 0, levelStart = 0, elapsed = 0, campaignWon = false;
+            let campaignScores = [0, 0], campaignStars = [0, 0];
 
             function bestKey() { return "sgk_best_level_" + (li + 1); }
             function getBest() { return Number(localStorage.getItem(bestKey()) || 0); }
             function reset() {
                 const d = levels[li];
+                campaignWon = false;
                 stations = d.stations.map(s => ({ name: s[0], icon: s[1], x: s[2], y: s[3], w: 135, h: 80 }));
                 player = { x: 35, y: 400, w: 34, h: 34, vx: 0, vy: 0 };
                 step = 0; lives = d.lives; gi = 0; done = false; keys = {}; particles = [];
@@ -190,14 +194,12 @@
                 ingredients = [[250, 120], [610, 90], [800, 300]].map(p => ({ x: p[0], y: p[1], taken: false }));
                 obstacles = d.obstacles.map((o, i) => ({ x: o[0], y: o[1], w: o[2], h: o[3], bx: o[0], by: o[1], range: o[4], speed: o[5], axis: o[6], phase: i * 1.3 }));
                 $("levelName").textContent = d.name; $("recipe").textContent = d.recipe;
-                $("nextLevel").disabled = li === 1;
-                $("message").textContent = "Reach " + stations[0].name + " and press E.";
-                hud();
+                $("nextLevel").disabled = li === 1 || unlocked < 2;
+                hud(); $("message").textContent = "Reach " + stations[0].name + " and press E.";
             }
             function hud() {
                 $("progress").textContent = step + " / " + stations.length;
-                $("lives").textContent = lives;
-                $("score").textContent = score.toLocaleString();
+                $("lives").textContent = lives; $("score").textContent = score.toLocaleString();
                 $("best").textContent = getBest().toLocaleString();
                 $("energy").textContent = Math.floor(energy);
                 $("energyFill").style.width = energy / levels[li].maxEnergy * 100 + "%";
@@ -216,25 +218,29 @@
                 } else $("message").textContent = "Move closer to " + stations[step].name + ".";
             }
             function finishLevel() {
-                done = true;
-                elapsed = (performance.now() - levelStart) / 1000;
+                done = true; elapsed = (performance.now() - levelStart) / 1000;
                 const timeBonus = Math.max(0, Math.round(600 - Math.max(0, elapsed - 60) * 5));
                 const lifeBonus = lives * 150;
-                const bonus = timeBonus + lifeBonus;
-                addScore(bonus);
+                addScore(timeBonus + lifeBonus);
                 stars = score >= 2200 ? 3 : score >= 1300 ? 2 : 1;
-                if (li === 0) unlocked = 2;
-                const old = getBest();
-                if (score > old) localStorage.setItem(bestKey(), score);
+                campaignScores[li] = score; campaignStars[li] = stars;
+                if (score > getBest()) localStorage.setItem(bestKey(), score);
+                if (li === 0) {
+                    unlocked = 2;
+                    $("message").textContent = "🌟 Garden Soup complete! " + stars + "/3 stars. Level 2 is unlocked!";
+                    $("nextLevel").disabled = false;
+                } else {
+                    campaignWon = true;
+                    $("message").textContent = "🏆 CAMPAIGN COMPLETE! Both recipes successfully served!";
+                }
                 hud();
-                $("message").textContent = "🎉 Level complete! Time bonus: " + timeBonus + " · Life bonus: " + lifeBonus + " · Stars: " + stars + "/3";
             }
             function rotate() {
                 if (done) return;
                 let cost = levels[li].cost;
                 if (energy < cost) { $("message").textContent = "Not enough energy! Collect green orbs or wait."; return; }
                 energy -= cost; gi = (gi + 1) % 4; hud();
-                $("message").textContent = "Gravity: " + G[gi].name + " · Energy used: " + cost;
+                $("message").textContent = "Gravity: " + G[gi].name;
             }
             function burst(x, y, color) {
                 for (let i = 0; i < 15; i++)particles.push({ x, y, vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6, life: 30, color });
@@ -260,15 +266,13 @@
                 if (cooldown || done) return;
                 lives--; cooldown = 80; player.x = 35; player.y = 400; player.vx = 0; player.vy = 0;
                 hud(); burst(55, 410, "#ff6464");
-                if (lives <= 0) { done = true; $("message").textContent = "Kitchen closed! Press R to retry."; }
+                if (lives <= 0) { done = true; $("message").textContent = "Game over! Your kitchen shift has ended. Press R to retry."; }
                 else $("message").textContent = "Hazard collision! Lives remaining: " + lives;
             }
             function physics() {
                 const g = G[gi], solids = levels[li].platforms.map(p => ({ x: p[0], y: p[1], w: p[2], h: p[3] }));
-                if (keys.ArrowLeft) player.vx -= .48;
-                if (keys.ArrowRight) player.vx += .48;
-                if (keys.ArrowUp) player.vy -= .48;
-                if (keys.ArrowDown) player.vy += .48;
+                if (keys.ArrowLeft) player.vx -= .48; if (keys.ArrowRight) player.vx += .48;
+                if (keys.ArrowUp) player.vy -= .48; if (keys.ArrowDown) player.vy += .48;
                 player.vx = (player.vx + g.x) * .92; player.vy = (player.vy + g.y) * .92;
                 player.vx = Math.max(-5.5, Math.min(5.5, player.vx));
                 player.vy = Math.max(-5.5, Math.min(5.5, player.vy));
@@ -338,11 +342,18 @@
                 ctx.globalAlpha = 1; particles = particles.filter(p => p.life > 0);
             }
             function overlay(title, subtitle, color) {
-                ctx.fillStyle = "rgba(9,15,25,.88)"; ctx.fillRect(160, 130, 580, 190);
-                ctx.textAlign = "center"; ctx.fillStyle = color; ctx.font = "bold 29px Arial"; ctx.fillText(title, 450, 180);
-                ctx.fillStyle = "#ffd166"; ctx.font = "bold 25px Arial"; ctx.fillText("★".repeat(stars) + "☆".repeat(3 - stars), 450, 225);
-                ctx.fillStyle = "white"; ctx.font = "16px Arial"; ctx.fillText(subtitle, 450, 265);
-                ctx.fillText("Score: " + score.toLocaleString() + "   Best: " + getBest().toLocaleString(), 450, 293);
+                ctx.fillStyle = "rgba(9,15,25,.91)"; ctx.fillRect(125, 100, 650, 300);
+                ctx.textAlign = "center"; ctx.fillStyle = color; ctx.font = "bold 32px Arial"; ctx.fillText(title, 450, 155);
+                ctx.fillStyle = "#ffd166"; ctx.font = "bold 29px Arial"; ctx.fillText("★".repeat(stars) + "☆".repeat(3 - stars), 450, 205);
+                ctx.fillStyle = "white"; ctx.font = "17px Arial"; ctx.fillText(subtitle, 450, 245);
+                ctx.font = "15px Arial"; ctx.fillText("Score: " + score.toLocaleString() + "  |  Best: " + getBest().toLocaleString(), 450, 285);
+                if (campaignWon) {
+                    ctx.fillStyle = "#8ff0b3"; ctx.fillText("GARDEN SOUP: " + campaignScores[0] + " points · " + campaignStars[0] + "/3 stars", 450, 325);
+                    ctx.fillText("VOLCANIC PASTA: " + campaignScores[1] + " points · " + campaignStars[1] + "/3 stars", 450, 350);
+                    ctx.fillStyle = "#ffd166"; ctx.fillText("You are the Master Kitchen Engineer!", 450, 380);
+                } else {
+                    ctx.fillStyle = "#c2cce0"; ctx.fillText("Press R to retry · Choose a level to replay", 450, 350);
+                }
                 ctx.textAlign = "left";
             }
             function draw() {
@@ -351,15 +362,19 @@
                     ctx.fillStyle = "#e4ebf7"; ctx.font = "14px Arial"; ctx.fillText("NEXT: " + stations[step].name, 28, 40);
                     if (near(stations[step])) { ctx.fillStyle = "#8ff0b3"; ctx.fillText("Press E to activate", 28, 63); }
                 }
-                if (done && step === stations.length) overlay("ORDER SERVED!", levels[li].recipe + " · Level complete", "#ffd166");
-                if (done && lives <= 0) overlay("KITCHEN CLOSED", "Press R to retry this level", "#ff7777");
+                if (done && campaignWon) overlay("🏆 CAMPAIGN VICTORY!", "Both kitchen recipes successfully served", "#ffd166");
+                else if (done && step === stations.length) overlay("RECIPE COMPLETE!", "Your kitchen order is finished", "#ffd166");
+                else if (done && lives <= 0) overlay("GAME OVER", "Your kitchen shift has ended", "#ff7777");
             }
             function loop() {
                 frame++;
                 if (!done) { updateObstacles(); physics(); updateResources(); }
                 draw(); requestAnimationFrame(loop);
             }
-            function changeLevel(n) { if (n < 0 || n > 1 || n + 1 > unlocked) return; li = n; reset(); }
+            function changeLevel(n) {
+                if (n < 0 || n > 1 || n + 1 > unlocked) return;
+                li = n; reset();
+            }
             window.addEventListener("keydown", e => {
                 if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
                 keys[e.key] = true; if (e.repeat) return;
@@ -369,7 +384,10 @@
             });
             window.addEventListener("keyup", e => keys[e.key] = false);
             $("activate").onclick = activate; $("rotate").onclick = rotate;
-            $("restart").onclick = reset; $("nextLevel").onclick = () => changeLevel(1);
+            $("restart").onclick = reset;
+            $("nextLevel").onclick = () => changeLevel(1);
+            $("levelOne").onclick = () => changeLevel(0);
+            $("levelTwo").onclick = () => changeLevel(1);
             reset(); loop();
         </script>
     </main>
