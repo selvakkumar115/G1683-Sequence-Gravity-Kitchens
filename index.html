@@ -10,83 +10,153 @@
             box-sizing: border-box
         }
 
+        :root {
+            --bg: #0b1019;
+            --panel: #172235;
+            --panel2: #202d42;
+            --gold: #ffd166;
+            --green: #68e0a1;
+            --muted: #a8b7ce;
+            --line: #344762
+        }
+
         body {
             margin: 0;
-            padding: 22px;
-            background: #10131d;
-            color: #f5f5f5;
+            padding: 24px;
+            background: radial-gradient(circle at 50% -10%, #263b54 0, #101927 42%, #090e17 100%);
+            color: #f4f7ff;
             font-family: Arial, sans-serif;
             display: flex;
-            justify-content: center
+            justify-content: center;
+            min-height: 100vh
         }
 
         main {
-            width: min(100%, 1000px)
+            width: min(100%, 1050px)
         }
 
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 15px;
             flex-wrap: wrap;
-            gap: 12px
+            margin-bottom: 20px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #ffda80, #ff9c4b);
+            display: grid;
+            place-items: center;
+            font-size: 29px;
+            box-shadow: 0 8px 25px #ffb34c30
         }
 
         h1 {
-            color: #ffd166;
             font-size: 25px;
-            margin: 5px 0
+            margin: 0 0 5px;
+            letter-spacing: .2px
         }
 
-        .muted {
-            color: #aab4c9;
-            font-size: 13px
+        .subtitle {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .phase {
+            border: 1px solid #52647c;
+            border-radius: 30px;
+            padding: 8px 13px;
+            color: var(--gold);
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            background: #182438
+        }
+
+        .section-title {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: 1.4px;
+            margin: 22px 0 10px
         }
 
         .dashboard {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 9px;
-            margin: 18px 0
+            gap: 10px
         }
 
         .card {
-            background: #202638;
-            border: 1px solid #39445b;
-            border-radius: 10px;
-            padding: 12px
+            background: linear-gradient(145deg, #1d2b40, #141e2e);
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 13px;
+            box-shadow: 0 8px 22px #0002;
+            min-width: 0
         }
 
         .card small {
             display: block;
-            color: #aab4c9;
-            margin-bottom: 7px
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 1px;
+            margin-bottom: 8px
         }
 
         .card strong {
-            font-size: 19px;
-            color: #ffd166
+            font-size: 20px;
+            color: var(--gold);
+            white-space: nowrap
+        }
+
+        .energybar {
+            height: 6px;
+            background: #0c1420;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 9px
+        }
+
+        #energyFill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #36bd83, #9cf4b6);
+            transition: width .3s
         }
 
         .progressbox {
-            background: #202638;
-            border: 1px solid #39445b;
-            border-radius: 10px;
-            padding: 14px;
-            margin-bottom: 12px
+            margin-top: 13px;
+            background: linear-gradient(120deg, #1a2940, #152033);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 16px
         }
 
         .progressrow {
             display: flex;
             justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 9px;
-            font-size: 13px
+            gap: 12px;
+            margin-bottom: 10px;
+            font-size: 12px
+        }
+
+        .progressrow strong {
+            color: var(--gold)
         }
 
         .bar {
-            height: 10px;
-            background: #101722;
+            height: 9px;
+            background: #0b1420;
             border-radius: 20px;
             overflow: hidden
         }
@@ -94,16 +164,29 @@
         .fill {
             height: 100%;
             width: 0;
-            background: linear-gradient(90deg, #42c98c, #a2f5b8);
-            transition: width .3s
+            background: linear-gradient(90deg, #35bd84, #a4f1a9);
+            border-radius: 20px;
+            transition: width .4s
+        }
+
+        .progressrow.bottomrow {
+            margin: 11px 0 0;
+            color: var(--muted)
+        }
+
+        .gameframe {
+            margin-top: 17px;
+            padding: 8px;
+            background: linear-gradient(135deg, #435675, #202d43);
+            border-radius: 17px;
+            box-shadow: 0 16px 45px #0005
         }
 
         canvas {
             display: block;
             width: 100%;
             height: auto;
-            border: 2px solid #39445b;
-            border-radius: 13px;
+            border-radius: 11px;
             background: #171e2c
         }
 
@@ -111,93 +194,106 @@
             display: flex;
             gap: 9px;
             flex-wrap: wrap;
-            margin: 13px 0
+            margin: 15px 0
         }
 
         button {
-            padding: 10px 14px;
-            border: 1px solid #52617c;
-            border-radius: 9px;
-            background: #29344a;
-            color: white;
+            padding: 11px 15px;
+            border: 1px solid #465c7b;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #283a55, #1b2a40);
+            color: #f4f7ff;
             font-weight: bold;
-            cursor: pointer
+            font-size: 12px;
+            cursor: pointer;
+            transition: transform .18s, border-color .18s, background .18s
         }
 
         button:hover {
-            background: #40516e
+            transform: translateY(-2px);
+            border-color: var(--gold);
+            background: #344965
+        }
+
+        button:active {
+            transform: scale(.97)
         }
 
         button:disabled {
-            opacity: .4;
-            cursor: not-allowed
+            opacity: .35;
+            cursor: not-allowed;
+            transform: none
+        }
+
+        button.primary {
+            background: linear-gradient(120deg, #d99b37, #f2bd5d);
+            color: #21180a;
+            border: 0
         }
 
         #message {
-            background: #202638;
-            border-radius: 9px;
-            padding: 13px;
-            min-height: 44px;
+            background: linear-gradient(120deg, #1c2d43, #182438);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px;
+            min-height: 48px;
+            font-size: 13px;
             line-height: 1.5
         }
 
         .bottom {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 12px
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 11px;
+            margin-top: 13px
         }
 
         .panel {
-            flex: 1;
-            min-width: 190px;
-            background: #202638;
-            border: 1px solid #39445b;
-            border-radius: 10px;
-            padding: 13px
+            background: linear-gradient(145deg, #1c2a3e, #131e2e);
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 15px;
+            min-width: 0
         }
 
         .panel h3 {
-            font-size: 14px;
-            color: #ffd166;
-            margin: 0 0 10px
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 1px;
+            margin: 0 0 12px
         }
 
         .panel p {
-            font-size: 13px;
-            color: #c2cce0;
-            margin: 6px 0
+            font-size: 12px;
+            color: #d1dced;
+            margin: 7px 0;
+            line-height: 1.5
         }
 
         .stars {
-            font-size: 21px;
+            font-size: 25px;
             letter-spacing: 3px;
-            color: #ffd166
+            color: var(--gold)
+        }
+
+        .combo {
+            color: var(--green) !important;
+            font-size: 18px !important;
+            font-weight: bold
         }
 
         .instructions {
             font-size: 12px;
-            color: #aab4c9;
-            line-height: 1.8;
-            margin-top: 12px
+            color: var(--muted);
+            line-height: 1.9;
+            margin-top: 14px
         }
 
-        .energybar {
-            height: 8px;
-            background: #101722;
-            border-radius: 20px;
-            overflow: hidden;
-            margin-top: 7px
-        }
-
-        #energyFill {
-            height: 100%;
-            width: 100%;
-            background: #60d394
-        }
-
-        .combo {
-            color: #8ff0b3 !important
+        #helpPanel {
+            background: #17263a;
+            border: 1px solid var(--line);
+            padding: 14px;
+            border-radius: 12px
         }
 
         #errorBox {
@@ -209,13 +305,25 @@
             margin-top: 10px
         }
 
-        @media(max-width:650px) {
+        .footer {
+            margin: 23px 0 5px;
+            text-align: center;
+            font-size: 10px;
+            color: #71829a;
+            letter-spacing: 1.5px
+        }
+
+        @media(max-width:700px) {
             body {
-                padding: 10px
+                padding: 13px
             }
 
             .dashboard {
                 grid-template-columns: repeat(2, 1fr)
+            }
+
+            .bottom {
+                grid-template-columns: 1fr
             }
 
             h1 {
@@ -223,7 +331,43 @@
             }
 
             .card strong {
-                font-size: 16px
+                font-size: 17px
+            }
+
+            .phase {
+                font-size: 9px
+            }
+
+            .controls button {
+                flex: 1;
+                min-width: 110px
+            }
+
+            .progressbox {
+                padding: 12px
+            }
+        }
+
+        @media(max-width:390px) {
+            body {
+                padding: 8px
+            }
+
+            .logo {
+                width: 42px;
+                height: 42px
+            }
+
+            h1 {
+                font-size: 17px
+            }
+
+            .card {
+                padding: 10px
+            }
+
+            .card strong {
+                font-size: 15px
             }
         }
     </style>
@@ -232,38 +376,49 @@
 <body>
     <main>
         <header>
-            <div>
-                <h1>🍳 Sequence Gravity Kitchens</h1>
-                <div class="muted" id="levelName"></div>
+            <div class="brand">
+                <div class="logo">🍳</div>
+                <div>
+                    <h1>Sequence Gravity Kitchens</h1>
+                    <div class="subtitle">A gravity-powered culinary adventure</div>
+                </div>
             </div>
-            <div class="muted">PHASE 19 · STABILITY UPDATE</div>
+            <div class="phase">GAME 07 · PHASE 20</div>
         </header>
+
+        <div class="section-title">YOUR KITCHEN STATUS</div>
         <section class="dashboard">
-            <div class="card"><small>🍲 RECIPE</small><strong id="recipe">Garden Soup</strong></div>
-            <div class="card"><small>⭐ SCORE</small><strong id="score">0</strong></div>
-            <div class="card"><small>❤️ LIVES</small><strong id="lives">3</strong></div>
-            <div class="card"><small>🧭 GRAVITY</small><strong id="gravity">DOWN ↓</strong></div>
-            <div class="card"><small>⚡ ENERGY</small><strong id="energy">100</strong>
+            <div class="card"><small>🍲 CURRENT RECIPE</small><strong id="recipe">Garden Soup</strong></div>
+            <div class="card"><small>⭐ TOTAL SCORE</small><strong id="score">0</strong></div>
+            <div class="card"><small>❤️ REMAINING LIVES</small><strong id="lives">3</strong></div>
+            <div class="card"><small>🧭 GRAVITY MODE</small><strong id="gravity">DOWN ↓</strong></div>
+            <div class="card"><small>⚡ ENERGY LEVEL</small><strong id="energy">100</strong>
                 <div class="energybar">
                     <div id="energyFill"></div>
                 </div>
             </div>
-            <div class="card"><small>🏆 BEST SCORE</small><strong id="best">0</strong></div>
-            <div class="card"><small>⏱️ TIME</small><strong id="timer">0:00</strong></div>
-            <div class="card"><small>🎯 STATIONS</small><strong id="progress">0 / 4</strong></div>
+            <div class="card"><small>🏆 PERSONAL BEST</small><strong id="best">0</strong></div>
+            <div class="card"><small>⏱️ KITCHEN TIME</small><strong id="timer">0:00</strong></div>
+            <div class="card"><small>🎯 STATIONS DONE</small><strong id="progress">0 / 4</strong></div>
         </section>
+
         <section class="progressbox">
-            <div class="progressrow"><b>RECIPE PROGRESS</b><strong id="percent">0%</strong></div>
+            <div class="progressrow"><b>RECIPE COMPLETION</b><strong id="percent">0%</strong></div>
             <div class="bar">
                 <div class="fill" id="progressFill"></div>
             </div>
-            <div class="progressrow" style="margin:13px 0 0"><span id="stationLabel">Next: STORAGE</span><span
+            <div class="progressrow bottomrow"><span id="stationLabel">Next: STORAGE</span><span
                     id="campaignLabel">Campaign: 1 / 2</span></div>
         </section>
-        <canvas id="game" width="900" height="500"></canvas>
+
+        <div class="gameframe">
+            <canvas id="game" width="900" height="500"></canvas>
+        </div>
+
+        <div class="section-title">GAME CONTROLS</div>
         <div class="controls">
-            <button id="activate">E — Activate</button>
-            <button id="rotate">Q — Gravity</button>
+            <button class="primary" id="activate">E — Activate Station</button>
+            <button id="rotate">Q — Rotate Gravity</button>
             <button id="pause">Ⅱ Pause</button>
             <button id="restart">↻ Restart</button>
             <button id="nextLevel" disabled>Next Level →</button>
@@ -272,32 +427,38 @@
             <button id="sound">🔊 Sound ON</button>
             <button id="help">? Controls</button>
         </div>
-        <div id="message">Complete both recipes to finish the campaign!</div>
+
+        <div id="message">Welcome, chef! Complete every station in the correct order.</div>
         <div id="errorBox"></div>
+
         <div class="bottom">
             <div class="panel">
-                <h3>⭐ LEVEL RATING</h3>
+                <h3>⭐ LEVEL PERFORMANCE</h3>
                 <div class="stars" id="stars">☆☆☆</div>
                 <p id="ratingText">Complete the recipe to earn stars.</p>
             </div>
             <div class="panel">
-                <h3>🔥 COMBO SYSTEM</h3>
+                <h3>🔥 COMBO MULTIPLIER</h3>
                 <p class="combo" id="comboText">Combo: x1</p>
                 <p id="comboBonus">Activate stations consecutively for bonus points.</p>
             </div>
             <div class="panel">
-                <h3>🏆 CAMPAIGN</h3>
+                <h3>🏆 CAMPAIGN PROGRESS</h3>
                 <p id="campaignText">Level 1: In progress</p>
                 <p id="level2Text">Level 2: Locked</p>
             </div>
         </div>
+
         <div id="helpPanel" class="instructions" hidden>
-            Arrow keys: Move · Q: Rotate gravity · E: Activate station<br>
-            P: Pause · R: Restart · M: Sound ON/OFF<br>
-            Collect green energy orbs. Avoid red hot obstacles.
+            <b>HOW TO PLAY</b><br>
+            Arrow keys — Move your ingredient basket.<br>
+            Q — Rotate gravity in four directions.<br>
+            E — Activate the highlighted kitchen station.<br>
+            P — Pause or resume. R — Restart. M — Toggle sound.<br>
+            Collect green energy orbs and avoid red hot obstacles.
         </div>
-        <div class="instructions">SEQUENCE GRAVITY KITCHENS · Complete the stations in order and master the gravity.
-        </div>
+        <div class="footer">SEQUENCE GRAVITY KITCHENS · MASTER THE ORDER · MASTER GRAVITY</div>
+
         <script>
             "use strict";
             const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
@@ -321,9 +482,9 @@
             let li = 0, stations = [], player, step = 0, lives = 3, gi = 0, done = false, keys = {}, particles = [], obstacles = [], frame = 0, cooldown = 0, energy = 100, energyTick = 0, ingredients = [], unlocked = 1;
             let score = 0, stars = 0, levelStart = 0, elapsed = 0, campaignWon = false, paused = false;
             let popups = [], stationPulse = [], shake = 0, gravityFlash = 0, combo = 0, perfectRun = true;
-            let audio = null, soundEnabled = true, lastActivation = 0, raf = null;
+            let audio = null, soundEnabled = true, lastActivation = 0;
             function safeGet(k, fallback = "") { try { return localStorage.getItem(k) ?? fallback } catch (e) { return fallback } }
-            function safeSet(k, v) { try { localStorage.setItem(k, String(v)) } catch (e) { $("message").textContent = "Progress storage is unavailable in this browser." } }
+            function safeSet(k, v) { try { localStorage.setItem(k, String(v)) } catch (e) { $("message").textContent = "Progress storage unavailable." } }
             function bestKey() { return "sgk_best_level_" + (li + 1) }
             function getBest() { return Number(safeGet(bestKey(), "0")) || 0 }
             function initAudio() { try { if (!audio) { let AC = window.AudioContext || window.webkitAudioContext; if (AC) audio = new AC() } if (audio && audio.state === "suspended") audio.resume() } catch (e) { } }
@@ -338,7 +499,7 @@
                 if (n === "hit") tone(170, .25, "square", .07, 65);
                 if (n === "win") [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .3, "triangle", .07), i * 140));
                 if (n === "lose") { tone(300, .3, "triangle", .06, 180); setTimeout(() => tone(160, .4, "triangle", .06, 90), 250) }
-                if (n === "pause") tone(500, .09, "sine", .04)
+                if (n === "pause") tone(500, .09, "sine", .04);
             }
             function reset() {
                 let d = levels[li]; paused = false; done = false; campaignWon = false; keys = {}; lastActivation = 0;
@@ -360,7 +521,7 @@
                 $("progress").textContent = step + " / " + stations.length; $("lives").textContent = "❤️ " + lives;
                 $("score").textContent = score.toLocaleString(); $("best").textContent = getBest().toLocaleString();
                 $("energy").textContent = Math.floor(energy); $("energyFill").style.width = energy / levels[li].maxEnergy * 100 + "%";
-                $("energyFill").style.background = energy < 25 ? "#ff6868" : "#60d394";
+                $("energyFill").style.background = energy < 25 ? "#ff6868" : "#68e0a1";
                 $("gravity").textContent = G[gi].name + " " + G[gi].arrow;
                 let p = Math.round(step / stations.length * 100); $("percent").textContent = p + "%"; $("progressFill").style.width = p + "%";
                 $("stationLabel").textContent = done ? "Recipe completed!" : "Next: " + stations[step].name;
@@ -391,14 +552,11 @@
             function finishLevel() {
                 done = true; keys = {}; elapsed = (performance.now() - levelStart) / 1000;
                 let timeBonus = Math.max(0, Math.round(600 - Math.max(0, elapsed - 60) * 5));
-                let perfectBonus = perfectRun ? 500 : 0;
-                addScore(timeBonus + lives * 150 + perfectBonus);
+                addScore(timeBonus + lives * 150 + (perfectRun ? 500 : 0));
                 stars = score >= 3000 ? 3 : score >= 1700 ? 2 : 1;
                 if (score > getBest()) safeSet(bestKey(), score);
                 sfx("win"); $("stars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
                 $("ratingText").textContent = stars + "/3 stars · " + (perfectRun ? "Perfect run bonus earned!" : "Level completed.");
-                $("statusText").textContent = "Recipe successfully prepared and served!";
-                $("objective").textContent = "Mission complete. Excellent kitchen work!";
                 if (li === 0) { unlocked = 2; $("message").textContent = "Garden Soup complete! Level 2 unlocked."; $("nextLevel").disabled = false }
                 else { campaignWon = true; $("message").textContent = "CAMPAIGN COMPLETE! Both recipes served!" }
                 hud();
@@ -422,7 +580,6 @@
                 $("comboText").textContent = "Combo: x1"; $("comboBonus").textContent = "Combo reset. Start a new streak!";
                 cooldown = 80; player.x = 35; player.y = 400; player.vx = 0; player.vy = 0;
                 shake = 13; sfx("hit"); burst(55, 410, "#ff6464", 25); popup(70, 380, "-1 LIFE", "#ff6464"); hud();
-                $("statusText").textContent = "Warning! Hot obstacle collision.";
                 if (lives <= 0) { done = true; sfx("lose"); $("message").textContent = "Game over! Press R to retry." }
                 else $("message").textContent = "Hazard collision! Lives remaining: " + lives;
             }
@@ -492,7 +649,7 @@
             function loop() {
                 frame++;
                 if (!done && !paused) { updateObstacles(); physics(); updateResources(); elapsed = (performance.now() - levelStart) / 1000; let sec = Math.floor(elapsed); $("timer").textContent = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0") }
-                draw(); raf = requestAnimationFrame(loop);
+                draw(); requestAnimationFrame(loop);
             }
             function changeLevel(n) { if (n < 0 || n > 1 || n + 1 > unlocked) return; li = n; reset() }
             function toggleSound() { soundEnabled = !soundEnabled; $("sound").textContent = soundEnabled ? "🔊 Sound ON" : "🔇 Sound OFF"; if (soundEnabled) { initAudio(); tone(600, .12, "sine", .05) } }
