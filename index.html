@@ -133,7 +133,7 @@
                 <h1>🍳 Sequence Gravity Kitchens</h1>
                 <div class="sub" id="levelName">LEVEL 1 — The First Order</div>
             </div>
-            <div class="sub">Phase 14: Pause & Control System</div>
+            <div class="sub">Phase 15: Visual Effects System</div>
         </header>
         <section class="hud">
             <div class="stat">Recipe: <b id="recipe">Garden Soup</b></div>
@@ -158,10 +158,8 @@
         <div id="message">Complete both recipes to finish the campaign!</div>
         <div id="helpPanel" class="instructions" hidden>
             <b>CONTROL GUIDE</b><br>
-            ↑ ↓ ← → : Move the ingredient basket<br>
-            Q : Rotate gravity · E : Activate the next station<br>
-            P : Pause / Resume · R : Restart current level<br>
-            Collect green energy orbs to restore energy. Avoid red hot obstacles.
+            Arrow keys: Move · Q: Rotate gravity · E: Activate station<br>
+            P: Pause / Resume · R: Restart · Collect glowing green orbs.
         </div>
         <div class="instructions">Arrow keys: Move · Q: Gravity · E: Activate · P: Pause · R: Restart</div>
         <script>
@@ -185,40 +183,40 @@
             ];
             let li = 0, stations = [], player, step, lives, gi, done, keys, particles, obstacles, frame, cooldown, energy, energyTick, ingredients, unlocked = 1;
             let score = 0, stars = 0, levelStart = 0, elapsed = 0, campaignWon = false, paused = false;
+            let popups = [], stationPulse = [], shake = 0, gravityFlash = 0;
 
             function bestKey() { return "sgk_best_level_" + (li + 1); }
             function getBest() { return Number(localStorage.getItem(bestKey()) || 0); }
             function reset() {
-                const d = levels[li];
-                paused = false; done = false; campaignWon = false;
+                const d = levels[li]; paused = false; done = false; campaignWon = false;
                 stations = d.stations.map(s => ({ name: s[0], icon: s[1], x: s[2], y: s[3], w: 135, h: 80 }));
                 player = { x: 35, y: 400, w: 34, h: 34, vx: 0, vy: 0 };
-                step = 0; lives = d.lives; gi = 0; keys = {}; particles = [];
-                frame = 0; cooldown = 0; energy = d.maxEnergy; energyTick = 0;
+                step = 0; lives = d.lives; gi = 0; keys = {}; particles = []; popups = []; stationPulse = [];
+                frame = 0; cooldown = 0; energy = d.maxEnergy; energyTick = 0; shake = 0; gravityFlash = 0;
                 score = 0; stars = 0; levelStart = performance.now(); elapsed = 0;
                 ingredients = [[250, 120], [610, 90], [800, 300]].map(p => ({ x: p[0], y: p[1], taken: false }));
                 obstacles = d.obstacles.map((o, i) => ({ x: o[0], y: o[1], w: o[2], h: o[3], bx: o[0], by: o[1], range: o[4], speed: o[5], axis: o[6], phase: i * 1.3 }));
                 $("levelName").textContent = d.name; $("recipe").textContent = d.recipe;
-                $("nextLevel").disabled = li === 1 || unlocked < 2;
-                $("pause").textContent = "Ⅱ Pause";
-                $("message").textContent = "Reach " + stations[0].name + " and press E.";
-                hud();
+                $("nextLevel").disabled = li === 1 || unlocked < 2; $("pause").textContent = "Ⅱ Pause";
+                $("message").textContent = "Reach " + stations[0].name + " and press E."; hud();
             }
             function hud() {
-                $("progress").textContent = step + " / " + stations.length;
-                $("lives").textContent = lives; $("score").textContent = score.toLocaleString();
-                $("best").textContent = getBest().toLocaleString();
-                $("energy").textContent = Math.floor(energy);
-                $("energyFill").style.width = energy / levels[li].maxEnergy * 100 + "%";
+                $("progress").textContent = step + " / " + stations.length; $("lives").textContent = lives;
+                $("score").textContent = score.toLocaleString(); $("best").textContent = getBest().toLocaleString();
+                $("energy").textContent = Math.floor(energy); $("energyFill").style.width = energy / levels[li].maxEnergy * 100 + "%";
                 $("energyFill").style.background = energy < 25 ? "#ff6868" : "#60d394";
             }
             function hit(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
             function near(s) { return Math.hypot(player.x + 17 - s.x - s.w / 2, player.y + 17 - s.y - s.h / 2) < 105; }
             function addScore(n) { score += n; hud(); }
+            function popup(x, y, text, color = "#ffd166") { popups.push({ x, y, text, color, life: 65 }); }
             function activate() {
                 if (done || paused) return;
                 if (near(stations[step])) {
-                    step++; addScore(250); burst(player.x + 17, player.y + 17, "#ffd166");
+                    const s = stations[step]; step++; addScore(250);
+                    burst(s.x + s.w / 2, s.y + s.h / 2, "#ffd166", 28);
+                    stationPulse.push({ x: s.x, y: s.y, w: s.w, h: s.h, life: 35 });
+                    popup(s.x + s.w / 2, s.y - 10, "+250", "#ffd166");
                     if (step === stations.length) finishLevel();
                     else $("message").textContent = "Station completed! +250 points. Next: " + stations[step].name + ".";
                     hud();
@@ -230,6 +228,7 @@
                 const lifeBonus = lives * 150; addScore(timeBonus + lifeBonus);
                 stars = score >= 2200 ? 3 : score >= 1300 ? 2 : 1;
                 if (score > getBest()) localStorage.setItem(bestKey(), score);
+                popup(450, 80, "LEVEL COMPLETE!", "#8ff0b3");
                 if (li === 0) { unlocked = 2; $("message").textContent = "🌟 Garden Soup complete! " + stars + "/3 stars. Level 2 unlocked!"; $("nextLevel").disabled = false; }
                 else { campaignWon = true; $("message").textContent = "🏆 CAMPAIGN COMPLETE! Both recipes successfully served!"; }
                 hud();
@@ -238,38 +237,35 @@
                 if (done || paused) return;
                 let cost = levels[li].cost;
                 if (energy < cost) { $("message").textContent = "Not enough energy! Collect green orbs or wait."; return; }
-                energy -= cost; gi = (gi + 1) % 4; hud();
-                $("message").textContent = "Gravity: " + G[gi].name;
+                energy -= cost; gi = (gi + 1) % 4; gravityFlash = 24; burst(player.x + 17, player.y + 17, "#8bd5ff", 18);
+                popup(player.x + 17, player.y - 10, "GRAVITY: " + G[gi].name, "#8bd5ff");
+                hud(); $("message").textContent = "Gravity: " + G[gi].name;
             }
             function togglePause() {
-                if (done) return;
-                paused = !paused; keys = {};
+                if (done) return; paused = !paused; keys = {};
                 $("pause").textContent = paused ? "▶ Resume" : "Ⅱ Pause";
                 $("message").textContent = paused ? "Game paused. Press P or Resume to continue." : "Game resumed!";
             }
-            function burst(x, y, color) {
-                for (let i = 0; i < 15; i++)particles.push({ x, y, vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6, life: 30, color });
+            function burst(x, y, color, count = 15) {
+                for (let i = 0; i < count; i++) { let a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 5; particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 25 + Math.random() * 20, max: 45, color, size: 2 + Math.random() * 4 }); }
             }
             function updateResources() {
                 if (++energyTick >= 35) { energy = Math.min(levels[li].maxEnergy, energy + 2); energyTick = 0; }
                 ingredients.forEach(o => {
                     if (!o.taken && Math.hypot(player.x + 17 - o.x, player.y + 17 - o.y) < 28) {
-                        o.taken = true; energy = Math.min(levels[li].maxEnergy, energy + 25);
-                        addScore(100); burst(o.x, o.y, "#62e6a1");
+                        o.taken = true; energy = Math.min(levels[li].maxEnergy, energy + 25); addScore(100);
+                        burst(o.x, o.y, "#62e6a1", 25); popup(o.x, o.y - 12, "+100 SCORE", "#62e6a1");
                         $("message").textContent = "Energy collected! +25 energy, +100 score.";
                     }
                 }); hud();
             }
             function updateObstacles() {
-                obstacles.forEach(o => {
-                    let v = Math.sin(frame * o.speed / 30 + o.phase) * o.range;
-                    if (o.axis === "x") o.x = o.bx + v; else o.y = o.by + v;
-                });
+                obstacles.forEach(o => { let v = Math.sin(frame * o.speed / 30 + o.phase) * o.range; if (o.axis === "x") o.x = o.bx + v; else o.y = o.by + v; });
             }
             function damage() {
                 if (cooldown || done) return;
                 lives--; cooldown = 80; player.x = 35; player.y = 400; player.vx = 0; player.vy = 0;
-                hud(); burst(55, 410, "#ff6464");
+                shake = 13; burst(55, 410, "#ff6464", 25); popup(70, 380, "-1 LIFE", "#ff6464"); hud();
                 if (lives <= 0) { done = true; $("message").textContent = "Game over! Press R to retry."; }
                 else $("message").textContent = "Hazard collision! Lives remaining: " + lives;
             }
@@ -283,8 +279,7 @@
                 for (const s of solids) if (hit(player, s)) { if (player.vx > 0) player.x = s.x - player.w; else if (player.vx < 0) player.x = s.x + s.w; player.vx = 0; }
                 player.y += player.vy;
                 for (const s of solids) if (hit(player, s)) { if (player.vy > 0) player.y = s.y - player.h; else if (player.vy < 0) player.y = s.y + s.h; player.vy = 0; }
-                player.x = Math.max(18, Math.min(W - player.w - 18, player.x));
-                player.y = Math.max(18, Math.min(H - player.h - 18, player.y));
+                player.x = Math.max(18, Math.min(W - player.w - 18, player.x)); player.y = Math.max(18, Math.min(H - player.h - 18, player.y));
                 if (cooldown === 0) { for (const o of obstacles) if (hit(player, o)) { damage(); break; } }
                 if (cooldown > 0) cooldown--;
             }
@@ -293,15 +288,19 @@
                 ctx.strokeStyle = li === 0 ? "#263148" : "#49303a";
                 for (let x = 30; x < W; x += 30) { ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, 465); ctx.stroke(); }
                 for (let y = 30; y < 465; y += 30) { ctx.beginPath(); ctx.moveTo(18, y); ctx.lineTo(882, y); ctx.stroke(); }
+                const glow = ctx.createRadialGradient(450, 220, 20, 450, 220, 420);
+                glow.addColorStop(0, "rgba(255,209,102,.055)"); glow.addColorStop(1, "rgba(255,209,102,0)");
+                ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
             }
             function drawPlatforms() {
                 levels[li].platforms.forEach(p => { ctx.fillStyle = "#46536c"; ctx.fillRect(...p); ctx.fillStyle = "#71809a"; ctx.fillRect(p[0], p[1], p[2], 4); });
             }
             function drawStations() {
                 stations.forEach((s, i) => {
-                    let active = i === step && !done;
+                    let active = i === step && !done, pulse = active ? Math.sin(frame * .08) * 3 : 0;
                     ctx.fillStyle = active ? "#344b43" : "#242e40"; ctx.strokeStyle = active ? "#75e0a0" : "#53617a"; ctx.lineWidth = active ? 3 : 2;
-                    ctx.fillRect(s.x, s.y, s.w, s.h); ctx.strokeRect(s.x, s.y, s.w, s.h);
+                    ctx.shadowBlur = active ? 12 + pulse : 0; ctx.shadowColor = "#75e0a0";
+                    ctx.fillRect(s.x - pulse / 2, s.y - pulse / 2, s.w + pulse, s.h + pulse); ctx.strokeRect(s.x - pulse / 2, s.y - pulse / 2, s.w + pulse, s.h + pulse); ctx.shadowBlur = 0;
                     ctx.textAlign = "center"; ctx.font = "27px Arial"; ctx.fillStyle = "white"; ctx.fillText(s.icon, s.x + 67, s.y + 33);
                     ctx.font = "bold 11px Arial"; ctx.fillStyle = active ? "#8ff0b3" : "#c2cce0"; ctx.fillText(s.name, s.x + 67, s.y + 55);
                     ctx.font = "10px Arial"; ctx.fillStyle = "#aab4c9"; ctx.fillText(i < step ? "✓ DONE" : active ? "NEXT" : "LOCKED", s.x + 67, s.y + 70);
@@ -309,20 +308,39 @@
                 }); ctx.textAlign = "left";
             }
             function drawHazards() {
-                obstacles.forEach(o => { ctx.fillStyle = "#a33342"; ctx.fillRect(o.x, o.y, o.w, o.h); ctx.fillStyle = "#ff6b73"; ctx.fillRect(o.x + 4, o.y + 3, Math.max(0, o.w - 8), 4); ctx.fillStyle = "#ffe0e0"; ctx.font = "10px Arial"; ctx.fillText("HOT", o.x + Math.max(3, o.w / 2 - 10), o.y + Math.max(13, o.h / 2 + 4)); });
+                obstacles.forEach(o => {
+                    ctx.shadowBlur = 10; ctx.shadowColor = "#ff5364"; ctx.fillStyle = "#a33342"; ctx.fillRect(o.x, o.y, o.w, o.h); ctx.shadowBlur = 0;
+                    ctx.fillStyle = "#ff6b73"; ctx.fillRect(o.x + 4, o.y + 3, Math.max(0, o.w - 8), 4);
+                    ctx.fillStyle = "#ffe0e0"; ctx.font = "10px Arial"; ctx.fillText("HOT", o.x + Math.max(3, o.w / 2 - 10), o.y + Math.max(13, o.h / 2 + 4));
+                });
             }
             function drawIngredients() {
-                ingredients.forEach(o => { if (o.taken) return; ctx.beginPath(); ctx.arc(o.x, o.y, 16, 0, Math.PI * 2); ctx.fillStyle = "rgba(80,230,160,.18)"; ctx.fill(); ctx.beginPath(); ctx.arc(o.x, o.y, 11, 0, Math.PI * 2); ctx.fillStyle = "#62e6a1"; ctx.fill(); ctx.fillStyle = "#123b2a"; ctx.font = "bold 13px Arial"; ctx.textAlign = "center"; ctx.fillText("+", o.x, o.y + 5); }); ctx.textAlign = "left";
+                ingredients.forEach(o => {
+                    if (o.taken) return;
+                    let pulse = 1 + Math.sin(frame * .12) * .18;
+                    ctx.save(); ctx.translate(o.x, o.y); ctx.scale(pulse, pulse);
+                    ctx.shadowBlur = 18; ctx.shadowColor = "#62e6a1";
+                    ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fillStyle = "#62e6a1"; ctx.fill(); ctx.shadowBlur = 0;
+                    ctx.fillStyle = "#123b2a"; ctx.font = "bold 14px Arial"; ctx.textAlign = "center"; ctx.fillText("+", 0, 5);
+                    ctx.restore();
+                });
+                ctx.textAlign = "left";
             }
             function drawPlayer() {
+                let bob = Math.sin(frame * .18) * 2;
                 ctx.globalAlpha = cooldown > 0 && Math.floor(frame / 5) % 2 === 0 ? .35 : 1;
-                ctx.fillStyle = "#ffd166"; ctx.fillRect(player.x, player.y, player.w, player.h);
-                ctx.font = "24px Arial"; ctx.textAlign = "center"; ctx.fillText("🧺", player.x + 17, player.y + 27);
+                ctx.shadowBlur = 12; ctx.shadowColor = "#ffd166";
+                ctx.fillStyle = "#ffd166"; ctx.fillRect(player.x, player.y + bob, player.w, player.h);
+                ctx.shadowBlur = 0; ctx.font = "24px Arial"; ctx.textAlign = "center"; ctx.fillText("🧺", player.x + 17, player.y + 27 + bob);
                 ctx.globalAlpha = 1; ctx.textAlign = "left";
             }
             function drawParticles() {
-                particles.forEach(p => { ctx.globalAlpha = p.life / 30; ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, 5, 5); p.x += p.vx; p.y += p.vy; p.life--; });
+                particles.forEach(p => { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy *= .97; p.life--; });
                 ctx.globalAlpha = 1; particles = particles.filter(p => p.life > 0);
+                stationPulse.forEach(p => { ctx.globalAlpha = p.life / 35; ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 3; ctx.strokeRect(p.x - p.life, p.y - p.life, p.w + p.life * 2, p.h + p.life * 2); p.life--; });
+                stationPulse = stationPulse.filter(p => p.life > 0); ctx.globalAlpha = 1;
+                popups.forEach(p => { ctx.globalAlpha = p.life / 65; ctx.fillStyle = p.color; ctx.font = "bold 16px Arial"; ctx.textAlign = "center"; ctx.fillText(p.text, p.x, p.y - (65 - p.life) * .5); p.life--; });
+                popups = popups.filter(p => p.life > 0); ctx.globalAlpha = 1; ctx.textAlign = "left";
             }
             function overlay(title, subtitle, color) {
                 ctx.fillStyle = "rgba(9,15,25,.91)"; ctx.fillRect(125, 100, 650, 300);
@@ -330,16 +348,19 @@
                 ctx.fillStyle = "#ffd166"; ctx.font = "bold 29px Arial"; ctx.fillText("★".repeat(stars) + "☆".repeat(3 - stars), 450, 205);
                 ctx.fillStyle = "white"; ctx.font = "17px Arial"; ctx.fillText(subtitle, 450, 245);
                 ctx.font = "15px Arial"; ctx.fillText("Score: " + score.toLocaleString() + "  |  Best: " + getBest().toLocaleString(), 450, 285);
-                ctx.fillStyle = "#c2cce0"; ctx.fillText("Press R to retry · Choose an unlocked level", 450, 350);
-                ctx.textAlign = "left";
+                ctx.fillStyle = "#c2cce0"; ctx.fillText("Press R to retry · Choose an unlocked level", 450, 350); ctx.textAlign = "left";
             }
             function draw() {
+                ctx.save();
+                if (shake > 0) { ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= .85; if (shake < .5) shake = 0; }
                 background(); drawPlatforms(); drawStations(); drawHazards(); drawIngredients(); drawPlayer(); drawParticles();
+                if (gravityFlash > 0) { ctx.fillStyle = "rgba(120,190,255," + (gravityFlash / 90) + ")"; ctx.fillRect(0, 0, W, H); gravityFlash--; }
                 if (!done && !paused) { ctx.fillStyle = "#e4ebf7"; ctx.font = "14px Arial"; ctx.fillText("NEXT: " + stations[step].name, 28, 40); if (near(stations[step])) { ctx.fillStyle = "#8ff0b3"; ctx.fillText("Press E to activate", 28, 63); } }
                 if (done && campaignWon) overlay("🏆 CAMPAIGN VICTORY!", "Both kitchen recipes successfully served", "#ffd166");
                 else if (done && step === stations.length) overlay("RECIPE COMPLETE!", "Your kitchen order is finished", "#ffd166");
                 else if (done && lives <= 0) overlay("GAME OVER", "Your kitchen shift has ended", "#ff7777");
                 if (paused) { ctx.fillStyle = "rgba(5,10,20,.78)"; ctx.fillRect(0, 0, W, H); ctx.textAlign = "center"; ctx.fillStyle = "#ffd166"; ctx.font = "bold 42px Arial"; ctx.fillText("PAUSED", 450, 225); ctx.fillStyle = "white"; ctx.font = "18px Arial"; ctx.fillText("Press P or click Resume to continue", 450, 265); ctx.textAlign = "left"; }
+                ctx.restore();
             }
             function loop() {
                 frame++;
@@ -357,11 +378,9 @@
                 if (e.key.toLowerCase() === "q") rotate();
             });
             window.addEventListener("keyup", e => keys[e.key] = false);
-            $("activate").onclick = activate; $("rotate").onclick = rotate;
-            $("pause").onclick = togglePause; $("restart").onclick = reset;
-            $("nextLevel").onclick = () => changeLevel(1);
-            $("levelOne").onclick = () => changeLevel(0);
-            $("levelTwo").onclick = () => changeLevel(1);
+            $("activate").onclick = activate; $("rotate").onclick = rotate; $("pause").onclick = togglePause;
+            $("restart").onclick = reset; $("nextLevel").onclick = () => changeLevel(1);
+            $("levelOne").onclick = () => changeLevel(0); $("levelTwo").onclick = () => changeLevel(1);
             $("help").onclick = () => { $("helpPanel").hidden = !$("helpPanel").hidden; };
             reset(); loop();
         </script>
