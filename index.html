@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Sequence Gravity Kitchens</title>
     <style>
         * {
@@ -19,7 +19,7 @@
             min-height: 100vh;
             padding: 20px;
             display: flex;
-            justify-content: center;
+            justify-content: center
         }
 
         .game {
@@ -68,7 +68,7 @@
             background: #182938;
             border: 3px solid #526c7d;
             border-radius: 15px;
-            touch-action: none;
+            touch-action: none
         }
 
         .controls {
@@ -86,7 +86,7 @@
             background: #f2ae4d;
             color: #17212b;
             font-weight: bold;
-            cursor: pointer;
+            cursor: pointer
         }
 
         button.secondary {
@@ -105,7 +105,7 @@
             margin-top: 15px;
             color: #c5d1dc;
             font-size: 13px;
-            line-height: 1.8;
+            line-height: 1.8
         }
 
         .message {
@@ -139,7 +139,7 @@
     <main class="game">
         <header>
             <h1>🍳 Sequence Gravity Kitchens</h1>
-            <p>Move ingredients through the gravity kitchen!</p>
+            <p>Rotate gravity. Control ingredients. Master the kitchen.</p>
         </header>
 
         <section class="hud">
@@ -151,33 +151,39 @@
         <canvas id="game" width="900" height="500"></canvas>
 
         <div class="controls">
-            <button onclick="selectIngredient(0)">🍅 SELECT TOMATO</button>
-            <button onclick="selectIngredient(1)">🥕 SELECT CARROT</button>
+            <button onclick="rotateGravity()">🔄 ROTATE GRAVITY</button>
+            <button onclick="selectIngredient(0)">🍅 TOMATO</button>
+            <button onclick="selectIngredient(1)">🥕 CARROT</button>
             <button class="secondary" onclick="resetGame()">↻ RESTART</button>
         </div>
 
         <div class="instructions">
             <strong>CONTROLS</strong><br>
-            ↑ ↓ ← → : Push the selected ingredient<br>
-            SPACE : Give the selected ingredient a boost<br>
-            Mouse click : Select an ingredient<br>
-            Gravity continuously pulls ingredients downward.
+            Arrow Keys: Move selected ingredient<br>
+            Q: Rotate gravity clockwise<br>
+            SPACE: Boost selected ingredient<br>
+            Mouse: Select ingredients<br>
+            Gravity continuously pulls all ingredients in its current direction.
         </div>
 
-        <p class="message" id="message">Select an ingredient and start moving!</p>
-        <footer>G1683 · SEQUENCE GRAVITY KITCHENS · PHASE 3</footer>
+        <p class="message" id="message">Welcome chef! Experiment with gravity.</p>
+        <footer>G1683 · SEQUENCE GRAVITY KITCHENS · PHASE 4</footer>
     </main>
 
     <script>
         const canvas = document.getElementById("game");
         const ctx = canvas.getContext("2d");
+        const W = 900, H = 500;
 
-        const W = canvas.width;
-        const H = canvas.height;
+        const directions = [
+            { name: "DOWN ↓", x: 0, y: 0.19, arrow: "⬇" },
+            { name: "LEFT ←", x: -0.19, y: 0, arrow: "⬅" },
+            { name: "UP ↑", x: 0, y: -0.19, arrow: "⬆" },
+            { name: "RIGHT →", x: 0.19, y: 0, arrow: "➡" }
+        ];
 
-        const keys = {};
+        let gravity = 0;
         let selected = 0;
-        let running = true;
         let lastTime = 0;
 
         const ingredients = [
@@ -199,39 +205,52 @@
             document.getElementById("selected").textContent =
                 ingredients[index].name + (index === 0 ? " 🍅" : " 🥕");
             document.getElementById("message").textContent =
-                ingredients[index].name + " selected! Use the arrow keys to move it.";
+                ingredients[index].name + " selected.";
+        }
+
+        function rotateGravity() {
+            gravity = (gravity + 1) % 4;
+            const d = directions[gravity];
+            document.getElementById("gravity").textContent = d.name;
+            document.getElementById("message").textContent =
+                "Gravity rotated! " + d.name + " is now active.";
         }
 
         function resetGame() {
+            gravity = 0;
             ingredients[0].x = 180; ingredients[0].y = 100;
             ingredients[1].x = 300; ingredients[1].y = 100;
             ingredients.forEach(i => { i.vx = 0; i.vy = 0 });
+            document.getElementById("gravity").textContent = directions[0].name;
             selectIngredient(0);
-            document.getElementById("message").textContent = "Kitchen reset. Ready to move ingredients!";
+            document.getElementById("message").textContent = "Kitchen restarted!";
         }
 
+        const keys = {};
+
         window.addEventListener("keydown", e => {
-            if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
-            keys[e.key.toLowerCase()] = true;
-            if (e.key === " ") {
-                const item = ingredients[selected];
-                item.vy -= 5;
+            const k = e.key.toLowerCase();
+            if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
+            if (!keys[k]) {
+                if (k === "q") rotateGravity();
+                if (k === " ") {
+                    const item = ingredients[selected];
+                    const d = directions[gravity];
+                    item.vx -= d.x * 35;
+                    item.vy -= d.y * 35;
+                }
             }
+            keys[k] = true;
         });
 
-        window.addEventListener("keyup", e => {
-            keys[e.key.toLowerCase()] = false;
-        });
+        window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
 
         canvas.addEventListener("pointerdown", e => {
             const rect = canvas.getBoundingClientRect();
             const x = (e.clientX - rect.left) * W / rect.width;
             const y = (e.clientY - rect.top) * H / rect.height;
-
             ingredients.forEach((item, index) => {
-                if (Math.hypot(x - item.x, y - item.y) < item.r + 12) {
-                    selectIngredient(index);
-                }
+                if (Math.hypot(x - item.x, y - item.y) < item.r + 12) selectIngredient(index);
             });
         });
 
@@ -242,23 +261,23 @@
             if (keys.arrowup) item.vy -= force;
             if (keys.arrowdown) item.vy += force;
 
-            item.vy += 0.16 * dt;
-            item.vx *= Math.pow(0.985, dt);
-            item.vy *= Math.pow(0.995, dt);
+            const d = directions[gravity];
+            item.vx += d.x * dt;
+            item.vy += d.y * dt;
 
+            item.vx *= Math.pow(0.985, dt);
+            item.vy *= Math.pow(0.985, dt);
             item.vx = Math.max(-7, Math.min(7, item.vx));
             item.vy = Math.max(-7, Math.min(7, item.vy));
 
             item.x += item.vx * dt;
             item.y += item.vy * dt;
 
-            // Kitchen wall collisions
-            if (item.x - item.r < 20) { item.x = 20 + item.r; item.vx = Math.abs(item.vx) * 0.65 }
-            if (item.x + item.r > 880) { item.x = 880 - item.r; item.vx = -Math.abs(item.vx) * 0.65 }
-            if (item.y - item.r < 15) { item.y = 15 + item.r; item.vy = Math.abs(item.vy) * 0.65 }
-            if (item.y + item.r > 455) { item.y = 455 - item.r; item.vy = -Math.abs(item.vy) * 0.55 }
+            if (item.x - item.r < 20) { item.x = 20 + item.r; item.vx = Math.max(0, item.vx) * 0.65 }
+            if (item.x + item.r > 880) { item.x = 880 - item.r; item.vx = Math.min(0, item.vx) * 0.65 }
+            if (item.y - item.r < 15) { item.y = 15 + item.r; item.vy = Math.max(0, item.vy) * 0.65 }
+            if (item.y + item.r > 455) { item.y = 455 - item.r; item.vy = Math.min(0, item.vy) * 0.55 }
 
-            // Platform collisions
             platforms.slice(4).forEach(p => {
                 const inside = item.x + item.r > p.x && item.x - item.r < p.x + p.w;
                 const above = item.y + item.r >= p.y && item.y - item.r < p.y;
@@ -271,13 +290,10 @@
 
         function drawKitchen() {
             ctx.clearRect(0, 0, W, H);
-
             ctx.fillStyle = "#182938";
             ctx.fillRect(0, 0, W, H);
 
-            // Background grid
             ctx.strokeStyle = "#ffffff0b";
-            ctx.lineWidth = 1;
             for (let x = 20; x < W; x += 40) {
                 ctx.beginPath(); ctx.moveTo(x, 15); ctx.lineTo(x, 455); ctx.stroke();
             }
@@ -285,61 +301,49 @@
                 ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(880, y); ctx.stroke();
             }
 
-            // Kitchen title
             ctx.fillStyle = "#f5c36d";
             ctx.font = "bold 16px Arial";
             ctx.fillText("INGREDIENT MOVEMENT CHAMBER", 35, 43);
 
-            // Platforms
             platforms.forEach(p => {
-                ctx.fillStyle = "#587384";
-                ctx.fillRect(p.x, p.y, p.w, p.h);
-                ctx.fillStyle = "#829aa7";
-                ctx.fillRect(p.x, p.y, p.w, 4);
+                ctx.fillStyle = "#587384"; ctx.fillRect(p.x, p.y, p.w, p.h);
+                ctx.fillStyle = "#829aa7"; ctx.fillRect(p.x, p.y, p.w, 4);
             });
 
-            // Ingredient drawing
             ingredients.forEach((item, index) => {
                 ctx.save();
                 ctx.shadowColor = item.color;
                 ctx.shadowBlur = index === selected ? 18 : 5;
                 ctx.fillStyle = item.color;
-                ctx.beginPath();
-                ctx.arc(item.x, item.y, item.r, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.beginPath(); ctx.arc(item.x, item.y, item.r, 0, Math.PI * 2); ctx.fill();
                 ctx.shadowBlur = 0;
-                ctx.font = "23px Arial";
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
+                ctx.font = "23px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
                 ctx.fillText(item.emoji, item.x, item.y);
                 if (index === selected) {
-                    ctx.strokeStyle = "#fff4a8";
-                    ctx.lineWidth = 3;
-                    ctx.beginPath();
-                    ctx.arc(item.x, item.y, item.r + 7, 0, Math.PI * 2);
-                    ctx.stroke();
+                    ctx.strokeStyle = "#fff4a8"; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.arc(item.x, item.y, item.r + 7, 0, Math.PI * 2); ctx.stroke();
                 }
                 ctx.restore();
             });
 
-            // Delivery marker
+            // Gravity direction indicator
+            const d = directions[gravity];
             ctx.fillStyle = "#ffbd59";
-            ctx.font = "bold 13px Arial";
+            ctx.font = "bold 48px Arial";
             ctx.textAlign = "right";
-            ctx.fillText("KITCHEN FLOOR", 855, 445);
+            ctx.fillText(d.arrow, 850, 85);
+            ctx.font = "12px Arial";
+            ctx.fillText(d.name, 850, 105);
             ctx.textAlign = "left";
         }
 
         function loop(time) {
-            if (!running) return;
             const dt = Math.min((time - lastTime) / 16.67 || 1, 2);
             lastTime = time;
-
             ingredients.forEach(item => movePlayer(item, dt));
             drawKitchen();
             requestAnimationFrame(loop);
         }
-
         requestAnimationFrame(loop);
     </script>
 </body>
