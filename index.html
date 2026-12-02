@@ -16,19 +16,17 @@
             background: #0b121d;
             color: #f5f5f5;
             font-family: Arial, sans-serif;
-            min-height: 100vh;
-            padding: 20px;
-            display: flex;
-            justify-content: center
+            padding: 20px
         }
 
         .game {
-            width: min(1000px, 100%)
+            max-width: 1000px;
+            margin: auto
         }
 
         header {
             text-align: center;
-            margin: 10px 0 20px
+            margin: 12px 0 20px
         }
 
         h1 {
@@ -62,13 +60,71 @@
         }
 
         canvas {
-            display: block;
             width: 100%;
             height: auto;
+            display: block;
             background: #182938;
             border: 3px solid #526c7d;
             border-radius: 15px;
             touch-action: none
+        }
+
+        .panel {
+            background: #1d2a38;
+            padding: 17px;
+            border-radius: 12px;
+            margin-top: 15px
+        }
+
+        .panel h2 {
+            color: #ffc15d;
+            font-size: 17px;
+            margin-bottom: 12px
+        }
+
+        .machines {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px
+        }
+
+        .machine {
+            background: #263b4b;
+            border: 2px solid #435b6b;
+            border-radius: 10px;
+            padding: 13px 5px;
+            text-align: center;
+            transition: .2s
+        }
+
+        .machine.active {
+            border-color: #65d69b;
+            background: #204535
+        }
+
+        .machine.locked {
+            opacity: .55
+        }
+
+        .machine .emoji {
+            font-size: 29px
+        }
+
+        .machine h3 {
+            font-size: 12px;
+            margin: 7px 0
+        }
+
+        .machine p {
+            font-size: 10px;
+            color: #b7c7d2
+        }
+
+        .sequence {
+            color: #cbd8e0;
+            font-size: 13px;
+            line-height: 1.8;
+            margin-top: 12px
         }
 
         .controls {
@@ -82,7 +138,7 @@
         button {
             border: 0;
             border-radius: 9px;
-            padding: 12px 19px;
+            padding: 12px 17px;
             background: #f2ae4d;
             color: #17212b;
             font-weight: bold;
@@ -94,25 +150,21 @@
             color: white
         }
 
-        button:hover {
-            filter: brightness(1.15)
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed
         }
 
-        .instructions {
-            background: #1d2a38;
-            padding: 14px;
-            border-radius: 10px;
-            margin-top: 15px;
-            color: #c5d1dc;
-            font-size: 13px;
-            line-height: 1.8
+        button:hover:not(:disabled) {
+            filter: brightness(1.15)
         }
 
         .message {
             text-align: center;
             color: #ffcb78;
-            margin-top: 14px;
-            min-height: 20px
+            margin-top: 15px;
+            min-height: 22px;
+            line-height: 1.5
         }
 
         footer {
@@ -122,9 +174,13 @@
             margin-top: 20px
         }
 
-        @media(max-width:550px) {
+        @media(max-width:600px) {
             body {
                 padding: 10px
+            }
+
+            .machines {
+                grid-template-columns: repeat(2, 1fr)
             }
 
             .stat {
@@ -139,211 +195,270 @@
     <main class="game">
         <header>
             <h1>🍳 Sequence Gravity Kitchens</h1>
-            <p>Rotate gravity. Control ingredients. Master the kitchen.</p>
+            <p>Activate the machines. Follow the recipe. Serve the meal.</p>
         </header>
 
         <section class="hud">
             <div class="stat">LEVEL: <strong>01</strong></div>
             <div class="stat">GRAVITY: <strong id="gravity">DOWN ↓</strong></div>
-            <div class="stat">SELECTED: <strong id="selected">TOMATO 🍅</strong></div>
+            <div class="stat">MACHINES: <strong id="progress">0 / 4</strong></div>
         </section>
 
-        <canvas id="game" width="900" height="500"></canvas>
+        <canvas id="game" width="900" height="450"></canvas>
+
+        <section class="panel">
+            <h2>⚙️ KITCHEN CONTROL SYSTEM</h2>
+            <div class="machines">
+                <div class="machine" id="machine0">
+                    <div class="emoji">🧺</div>
+                    <h3>STORAGE</h3>
+                    <p id="status0">Waiting</p>
+                </div>
+                <div class="machine locked" id="machine1">
+                    <div class="emoji">🔪</div>
+                    <h3>PREPARATION</h3>
+                    <p id="status1">Locked</p>
+                </div>
+                <div class="machine locked" id="machine2">
+                    <div class="emoji">🍲</div>
+                    <h3>COOKING</h3>
+                    <p id="status2">Locked</p>
+                </div>
+                <div class="machine locked" id="machine3">
+                    <div class="emoji">🚚</div>
+                    <h3>DELIVERY</h3>
+                    <p id="status3">Locked</p>
+                </div>
+            </div>
+            <div class="sequence">
+                <strong>Required sequence:</strong>
+                1. Storage → 2. Preparation → 3. Cooking → 4. Delivery
+            </div>
+        </section>
 
         <div class="controls">
+            <button onclick="activateMachine()">⚡ ACTIVATE NEXT MACHINE</button>
             <button onclick="rotateGravity()">🔄 ROTATE GRAVITY</button>
-            <button onclick="selectIngredient(0)">🍅 TOMATO</button>
-            <button onclick="selectIngredient(1)">🥕 CARROT</button>
-            <button class="secondary" onclick="resetGame()">↻ RESTART</button>
+            <button class="secondary" onclick="restartGame()">↻ RESTART</button>
         </div>
 
-        <div class="instructions">
-            <strong>CONTROLS</strong><br>
-            Arrow Keys: Move selected ingredient<br>
-            Q: Rotate gravity clockwise<br>
-            SPACE: Boost selected ingredient<br>
-            Mouse: Select ingredients<br>
-            Gravity continuously pulls all ingredients in its current direction.
-        </div>
-
-        <p class="message" id="message">Welcome chef! Experiment with gravity.</p>
-        <footer>G1683 · SEQUENCE GRAVITY KITCHENS · PHASE 4</footer>
+        <p class="message" id="message">Chef, activate Ingredient Storage to begin!</p>
+        <footer>G1683 · SEQUENCE GRAVITY KITCHENS · PHASE 5</footer>
     </main>
 
     <script>
         const canvas = document.getElementById("game");
         const ctx = canvas.getContext("2d");
-        const W = 900, H = 500;
-
-        const directions = [
-            { name: "DOWN ↓", x: 0, y: 0.19, arrow: "⬇" },
-            { name: "LEFT ←", x: -0.19, y: 0, arrow: "⬅" },
-            { name: "UP ↑", x: 0, y: -0.19, arrow: "⬆" },
-            { name: "RIGHT →", x: 0.19, y: 0, arrow: "➡" }
-        ];
 
         let gravity = 0;
-        let selected = 0;
+        let progress = 0;
+        let completed = false;
         let lastTime = 0;
 
+        const directions = [
+            { name: "DOWN ↓", x: 0, y: .15, arrow: "⬇" },
+            { name: "LEFT ←", x: -.15, y: 0, arrow: "⬅" },
+            { name: "UP ↑", x: 0, y: -.15, arrow: "⬆" },
+            { name: "RIGHT →", x: .15, y: 0, arrow: "➡" }
+        ];
+
+        const stations = [
+            { name: "STORAGE", emoji: "🧺", x: 110, y: 140 },
+            { name: "PREPARATION", emoji: "🔪", x: 330, y: 280 },
+            { name: "COOKING", emoji: "🍲", x: 560, y: 140 },
+            { name: "DELIVERY", emoji: "🚚", x: 770, y: 280 }
+        ];
+
         const ingredients = [
-            { name: "TOMATO", emoji: "🍅", x: 180, y: 100, vx: 0, vy: 0, r: 22, color: "#ed594b" },
-            { name: "CARROT", emoji: "🥕", x: 300, y: 100, vx: 0, vy: 0, r: 22, color: "#f3a64b" }
+            { emoji: "🍅", x: 130, y: 80, vx: 0, vy: 0, r: 20 },
+            { emoji: "🥕", x: 210, y: 80, vx: 0, vy: 0, r: 20 }
         ];
 
-        const platforms = [
-            { x: 0, y: 455, w: 900, h: 45 },
-            { x: 0, y: 0, w: 20, h: 500 },
-            { x: 880, y: 0, w: 20, h: 500 },
-            { x: 20, y: 0, w: 860, h: 15 },
-            { x: 390, y: 330, w: 140, h: 18 },
-            { x: 620, y: 230, w: 130, h: 18 }
-        ];
+        const keys = {};
 
-        function selectIngredient(index) {
-            selected = index;
-            document.getElementById("selected").textContent =
-                ingredients[index].name + (index === 0 ? " 🍅" : " 🥕");
-            document.getElementById("message").textContent =
-                ingredients[index].name + " selected.";
+        function updateHUD() {
+            document.getElementById("progress").textContent = progress + " / 4";
+            document.getElementById("gravity").textContent = directions[gravity].name;
+
+            stations.forEach((station, i) => {
+                const machine = document.getElementById("machine" + i);
+                const status = document.getElementById("status" + i);
+
+                machine.classList.toggle("active", i < progress);
+                machine.classList.toggle("locked", i > progress);
+
+                status.textContent = i < progress ? "✓ ACTIVATED" :
+                    i === progress ? "READY" : "LOCKED";
+            });
+        }
+
+        function activateMachine() {
+            if (completed) return;
+
+            if (progress < 4) {
+                const station = stations[progress];
+                progress++;
+
+                document.getElementById("message").textContent =
+                    station.name + " activated successfully!";
+
+                updateHUD();
+
+                if (progress === 4) {
+                    completed = true;
+                    document.getElementById("message").textContent =
+                        "🎉 RECIPE COMPLETED! Your Tomato Soup is ready to serve!";
+                }
+            }
         }
 
         function rotateGravity() {
             gravity = (gravity + 1) % 4;
-            const d = directions[gravity];
-            document.getElementById("gravity").textContent = d.name;
+            updateHUD();
             document.getElementById("message").textContent =
-                "Gravity rotated! " + d.name + " is now active.";
+                "Gravity changed to " + directions[gravity].name;
         }
 
-        function resetGame() {
+        function restartGame() {
+            progress = 0;
             gravity = 0;
-            ingredients[0].x = 180; ingredients[0].y = 100;
-            ingredients[1].x = 300; ingredients[1].y = 100;
-            ingredients.forEach(i => { i.vx = 0; i.vy = 0 });
-            document.getElementById("gravity").textContent = directions[0].name;
-            selectIngredient(0);
-            document.getElementById("message").textContent = "Kitchen restarted!";
-        }
+            completed = false;
 
-        const keys = {};
+            ingredients[0].x = 130;
+            ingredients[0].y = 80;
+            ingredients[1].x = 210;
+            ingredients[1].y = 80;
+
+            ingredients.forEach(i => { i.vx = 0; i.vy = 0 });
+
+            updateHUD();
+            document.getElementById("message").textContent =
+                "Kitchen restarted! Activate Storage first.";
+        }
 
         window.addEventListener("keydown", e => {
-            const k = e.key.toLowerCase();
-            if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
-            if (!keys[k]) {
-                if (k === "q") rotateGravity();
-                if (k === " ") {
-                    const item = ingredients[selected];
-                    const d = directions[gravity];
-                    item.vx -= d.x * 35;
-                    item.vy -= d.y * 35;
-                }
+            const key = e.key.toLowerCase();
+            if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) e.preventDefault();
+
+            if (key === "q" && !keys.q) rotateGravity();
+
+            if (key === " " && !keys[" "]) {
+                ingredients[0].vy -= 4;
             }
-            keys[k] = true;
+
+            keys[key] = true;
         });
 
-        window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
-
-        canvas.addEventListener("pointerdown", e => {
-            const rect = canvas.getBoundingClientRect();
-            const x = (e.clientX - rect.left) * W / rect.width;
-            const y = (e.clientY - rect.top) * H / rect.height;
-            ingredients.forEach((item, index) => {
-                if (Math.hypot(x - item.x, y - item.y) < item.r + 12) selectIngredient(index);
-            });
+        window.addEventListener("keyup", e => {
+            keys[e.key.toLowerCase()] = false;
         });
 
-        function movePlayer(item, dt) {
-            const force = 0.38 * dt;
-            if (keys.arrowleft) item.vx -= force;
-            if (keys.arrowright) item.vx += force;
-            if (keys.arrowup) item.vy -= force;
-            if (keys.arrowdown) item.vy += force;
-
+        function moveIngredients(dt) {
             const d = directions[gravity];
-            item.vx += d.x * dt;
-            item.vy += d.y * dt;
 
-            item.vx *= Math.pow(0.985, dt);
-            item.vy *= Math.pow(0.985, dt);
-            item.vx = Math.max(-7, Math.min(7, item.vx));
-            item.vy = Math.max(-7, Math.min(7, item.vy));
+            ingredients.forEach(item => {
+                if (keys.arrowleft) item.vx -= .3 * dt;
+                if (keys.arrowright) item.vx += .3 * dt;
+                if (keys.arrowup) item.vy -= .3 * dt;
+                if (keys.arrowdown) item.vy += .3 * dt;
 
-            item.x += item.vx * dt;
-            item.y += item.vy * dt;
+                item.vx += d.x * dt;
+                item.vy += d.y * dt;
 
-            if (item.x - item.r < 20) { item.x = 20 + item.r; item.vx = Math.max(0, item.vx) * 0.65 }
-            if (item.x + item.r > 880) { item.x = 880 - item.r; item.vx = Math.min(0, item.vx) * 0.65 }
-            if (item.y - item.r < 15) { item.y = 15 + item.r; item.vy = Math.max(0, item.vy) * 0.65 }
-            if (item.y + item.r > 455) { item.y = 455 - item.r; item.vy = Math.min(0, item.vy) * 0.55 }
+                item.vx *= Math.pow(.99, dt);
+                item.vy *= Math.pow(.99, dt);
 
-            platforms.slice(4).forEach(p => {
-                const inside = item.x + item.r > p.x && item.x - item.r < p.x + p.w;
-                const above = item.y + item.r >= p.y && item.y - item.r < p.y;
-                if (inside && above && item.vy > 0) {
-                    item.y = p.y - item.r;
-                    item.vy = -Math.abs(item.vy) * 0.55;
-                }
+                item.x += item.vx * dt;
+                item.y += item.vy * dt;
+
+                if (item.x < 35 + item.r) { item.x = 35 + item.r; item.vx = Math.max(0, item.vx) * .5 }
+                if (item.x > 865 - item.r) { item.x = 865 - item.r; item.vx = Math.min(0, item.vx) * .5 }
+                if (item.y < 35 + item.r) { item.y = 35 + item.r; item.vy = Math.max(0, item.vy) * .5 }
+                if (item.y > 415 - item.r) { item.y = 415 - item.r; item.vy = Math.min(0, item.vy) * .5 }
             });
         }
 
-        function drawKitchen() {
-            ctx.clearRect(0, 0, W, H);
+        function draw() {
+            ctx.clearRect(0, 0, 900, 450);
+
             ctx.fillStyle = "#182938";
-            ctx.fillRect(0, 0, W, H);
+            ctx.fillRect(0, 0, 900, 450);
 
+            // Background grid
             ctx.strokeStyle = "#ffffff0b";
-            for (let x = 20; x < W; x += 40) {
-                ctx.beginPath(); ctx.moveTo(x, 15); ctx.lineTo(x, 455); ctx.stroke();
+            for (let x = 30; x < 900; x += 40) {
+                ctx.beginPath(); ctx.moveTo(x, 30); ctx.lineTo(x, 420); ctx.stroke();
             }
-            for (let y = 15; y < 455; y += 40) {
-                ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(880, y); ctx.stroke();
+            for (let y = 30; y < 450; y += 40) {
+                ctx.beginPath(); ctx.moveTo(30, y); ctx.lineTo(870, y); ctx.stroke();
             }
 
-            ctx.fillStyle = "#f5c36d";
-            ctx.font = "bold 16px Arial";
-            ctx.fillText("INGREDIENT MOVEMENT CHAMBER", 35, 43);
-
-            platforms.forEach(p => {
-                ctx.fillStyle = "#587384"; ctx.fillRect(p.x, p.y, p.w, p.h);
-                ctx.fillStyle = "#829aa7"; ctx.fillRect(p.x, p.y, p.w, 4);
-            });
-
-            ingredients.forEach((item, index) => {
-                ctx.save();
-                ctx.shadowColor = item.color;
-                ctx.shadowBlur = index === selected ? 18 : 5;
-                ctx.fillStyle = item.color;
-                ctx.beginPath(); ctx.arc(item.x, item.y, item.r, 0, Math.PI * 2); ctx.fill();
-                ctx.shadowBlur = 0;
-                ctx.font = "23px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-                ctx.fillText(item.emoji, item.x, item.y);
-                if (index === selected) {
-                    ctx.strokeStyle = "#fff4a8"; ctx.lineWidth = 3;
-                    ctx.beginPath(); ctx.arc(item.x, item.y, item.r + 7, 0, Math.PI * 2); ctx.stroke();
-                }
-                ctx.restore();
-            });
-
-            // Gravity direction indicator
-            const d = directions[gravity];
             ctx.fillStyle = "#ffbd59";
-            ctx.font = "bold 48px Arial";
-            ctx.textAlign = "right";
-            ctx.fillText(d.arrow, 850, 85);
-            ctx.font = "12px Arial";
-            ctx.fillText(d.name, 850, 105);
-            ctx.textAlign = "left";
+            ctx.font = "bold 15px Arial";
+            ctx.fillText("GRAVITY KITCHEN CONTROL ROOM", 35, 27);
+
+            // Station connections
+            ctx.strokeStyle = "#657d8b";
+            ctx.lineWidth = 5;
+            ctx.setLineDash([10, 10]);
+            for (let i = 0; i < stations.length - 1; i++) {
+                const a = stations[i], b = stations[i + 1];
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+
+            // Stations
+            stations.forEach((s, i) => {
+                ctx.fillStyle = i < progress ? "#22553f" : i === progress ? "#57452b" : "#293c4a";
+                ctx.strokeStyle = i < progress ? "#65d69b" : "#607887";
+                ctx.lineWidth = 3;
+
+                ctx.beginPath();
+                ctx.roundRect(s.x - 65, s.y - 48, 130, 96, 14);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = "32px Arial";
+                ctx.textAlign = "center";
+                ctx.fillText(s.emoji, s.x, s.y - 3);
+
+                ctx.font = "bold 11px Arial";
+                ctx.fillStyle = "#ffffff";
+                ctx.fillText(s.name, s.x, s.y + 28);
+
+                if (i < progress) {
+                    ctx.fillStyle = "#65d69b";
+                    ctx.font = "bold 16px Arial";
+                    ctx.fillText("✓", s.x + 52, s.y - 32);
+                }
+            });
+
+            // Ingredients
+            ingredients.forEach(item => {
+                ctx.font = "27px Arial";
+                ctx.textAlign = "center";
+                ctx.fillText(item.emoji, item.x, item.y);
+            });
+
+            // Gravity indicator
+            ctx.fillStyle = "#ffbd59";
+            ctx.font = "bold 40px Arial";
+            ctx.fillText(directions[gravity].arrow, 840, 75);
         }
 
         function loop(time) {
             const dt = Math.min((time - lastTime) / 16.67 || 1, 2);
             lastTime = time;
-            ingredients.forEach(item => movePlayer(item, dt));
-            drawKitchen();
+
+            moveIngredients(dt);
+            draw();
             requestAnimationFrame(loop);
         }
+
+        updateHUD();
         requestAnimationFrame(loop);
     </script>
 </body>
