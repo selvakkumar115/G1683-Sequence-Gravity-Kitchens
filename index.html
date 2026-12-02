@@ -24,14 +24,12 @@
             width: min(100%, 1000px)
         }
 
-        header,
-        .hud,
-        .controls {
+        header {
             display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
+            justify-content: space-between;
             align-items: center;
-            justify-content: space-between
+            flex-wrap: wrap;
+            gap: 12px
         }
 
         h1 {
@@ -40,27 +38,64 @@
             margin: 5px 0
         }
 
-        .sub,
-        .instructions {
+        .muted {
             color: #aab4c9;
             font-size: 13px
         }
 
-        .hud {
-            justify-content: flex-start;
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 9px;
             margin: 18px 0
         }
 
-        .stat {
+        .card {
             background: #202638;
             border: 1px solid #39445b;
-            border-radius: 9px;
-            padding: 11px 14px;
+            border-radius: 10px;
+            padding: 12px
+        }
+
+        .card small {
+            display: block;
+            color: #aab4c9;
+            margin-bottom: 7px
+        }
+
+        .card strong {
+            font-size: 19px;
+            color: #ffd166
+        }
+
+        .progressbox {
+            background: #202638;
+            border: 1px solid #39445b;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 12px
+        }
+
+        .progressrow {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 9px;
             font-size: 13px
         }
 
-        .stat b {
-            color: #ffd166
+        .bar {
+            height: 10px;
+            background: #101722;
+            border-radius: 20px;
+            overflow: hidden
+        }
+
+        .fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #42c98c, #a2f5b8);
+            transition: width .3s
         }
 
         canvas {
@@ -73,12 +108,14 @@
         }
 
         .controls {
-            justify-content: flex-start;
-            margin: 14px 0
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin: 13px 0
         }
 
         button {
-            padding: 11px 16px;
+            padding: 10px 14px;
             border: 1px solid #52617c;
             border-radius: 9px;
             background: #29344a;
@@ -100,28 +137,81 @@
             background: #202638;
             border-radius: 9px;
             padding: 13px;
-            min-height: 44px
+            min-height: 44px;
+            line-height: 1.5
+        }
+
+        .bottom {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px
+        }
+
+        .panel {
+            flex: 1;
+            min-width: 190px;
+            background: #202638;
+            border: 1px solid #39445b;
+            border-radius: 10px;
+            padding: 13px
+        }
+
+        .panel h3 {
+            font-size: 14px;
+            color: #ffd166;
+            margin: 0 0 10px
+        }
+
+        .panel p {
+            font-size: 13px;
+            color: #c2cce0;
+            margin: 6px 0
+        }
+
+        .stars {
+            font-size: 21px;
+            letter-spacing: 3px;
+            color: #ffd166
         }
 
         .instructions {
+            font-size: 12px;
+            color: #aab4c9;
             line-height: 1.8;
             margin-top: 12px
         }
 
         .energybar {
             height: 8px;
-            width: 80px;
-            background: #111827;
-            border-radius: 9px;
+            background: #101722;
+            border-radius: 20px;
             overflow: hidden;
-            display: inline-block;
-            vertical-align: middle
+            margin-top: 7px
         }
 
         #energyFill {
             height: 100%;
             width: 100%;
             background: #60d394
+        }
+
+        @media(max-width:650px) {
+            body {
+                padding: 10px
+            }
+
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            h1 {
+                font-size: 20px
+            }
+
+            .card strong {
+                font-size: 16px
+            }
         }
     </style>
 </head>
@@ -131,44 +221,82 @@
         <header>
             <div>
                 <h1>🍳 Sequence Gravity Kitchens</h1>
-                <div class="sub" id="levelName">LEVEL 1 — The First Order</div>
+                <div class="muted" id="levelName">LEVEL 1 — The First Order</div>
             </div>
-            <div class="sub">Phase 16: Sound & Audio System</div>
+            <div class="muted">PHASE 17 · COMMAND DASHBOARD</div>
         </header>
-        <section class="hud">
-            <div class="stat">Recipe: <b id="recipe">Garden Soup</b></div>
-            <div class="stat">Progress: <b id="progress">0 / 4</b></div>
-            <div class="stat">Score: <b id="score">0</b></div>
-            <div class="stat">Best: <b id="best">0</b></div>
-            <div class="stat">Lives: <b id="lives">3</b></div>
-            <div class="stat">Energy: <b id="energy">100</b> <span class="energybar"><span id="energyFill"
-                        style="display:block"></span></span></div>
+
+        <section class="dashboard">
+            <div class="card"><small>🍲 RECIPE</small><strong id="recipe">Garden Soup</strong></div>
+            <div class="card"><small>⭐ SCORE</small><strong id="score">0</strong></div>
+            <div class="card"><small>❤️ LIVES</small><strong id="lives">3</strong></div>
+            <div class="card"><small>🧭 GRAVITY</small><strong id="gravity">DOWN ↓</strong></div>
+            <div class="card"><small>⚡ ENERGY</small><strong id="energy">100</strong>
+                <div class="energybar">
+                    <div id="energyFill"></div>
+                </div>
+            </div>
+            <div class="card"><small>🏆 BEST SCORE</small><strong id="best">0</strong></div>
+            <div class="card"><small>⏱️ TIME</small><strong id="timer">0:00</strong></div>
+            <div class="card"><small>🎯 STATIONS</small><strong id="progress">0 / 4</strong></div>
         </section>
+
+        <section class="progressbox">
+            <div class="progressrow"><b>RECIPE PROGRESS</b><strong id="percent">0%</strong></div>
+            <div class="bar">
+                <div class="fill" id="progressFill"></div>
+            </div>
+            <div class="progressrow" style="margin:13px 0 0"><span id="stationLabel">Next: STORAGE</span><span
+                    id="campaignLabel">Campaign: 1 / 2</span></div>
+        </section>
+
         <canvas id="game" width="900" height="500"></canvas>
+
         <div class="controls">
-            <button id="activate">E — Activate Station</button>
-            <button id="rotate">Q — Rotate Gravity</button>
+            <button id="activate">E — Activate</button>
+            <button id="rotate">Q — Gravity</button>
             <button id="pause">Ⅱ Pause</button>
-            <button id="restart">↻ Restart Level</button>
-            <button id="nextLevel">Next Level →</button>
+            <button id="restart">↻ Restart</button>
+            <button id="nextLevel" disabled>Next Level →</button>
             <button id="levelOne">Level 1</button>
             <button id="levelTwo">Level 2</button>
             <button id="sound">🔊 Sound ON</button>
             <button id="help">? Controls</button>
         </div>
+
         <div id="message">Complete both recipes to finish the campaign!</div>
-        <div id="helpPanel" class="instructions" hidden>
-            <b>CONTROL GUIDE</b><br>
-            Arrow keys: Move · Q: Rotate gravity · E: Activate station<br>
-            P: Pause / Resume · R: Restart · M: Toggle sound<br>
-            Collect glowing green orbs and avoid red hot obstacles.
+
+        <div class="bottom">
+            <div class="panel">
+                <h3>⭐ LEVEL RATING</h3>
+                <div class="stars" id="stars">☆☆☆</div>
+                <p id="ratingText">Complete the recipe to earn stars.</p>
+            </div>
+            <div class="panel">
+                <h3>🍽️ KITCHEN STATUS</h3>
+                <p id="statusText">Waiting for chef...</p>
+                <p id="objective">Objective: Complete every station in order.</p>
+            </div>
+            <div class="panel">
+                <h3>🏆 CAMPAIGN</h3>
+                <p id="campaignText">Level 1: In progress</p>
+                <p id="level2Text">Level 2: Locked</p>
+            </div>
         </div>
-        <div class="instructions">Arrow keys: Move · Q: Gravity · E: Activate · P: Pause · R: Restart · M: Sound</div>
+
+        <div id="helpPanel" class="instructions" hidden>
+            Arrow keys: Move · Q: Rotate gravity · E: Activate station<br>
+            P: Pause · R: Restart · M: Sound ON/OFF<br>
+            Collect green energy orbs. Avoid red hot obstacles.
+        </div>
+        <div class="instructions">SEQUENCE GRAVITY KITCHENS · Complete the stations in order to prepare each recipe.
+        </div>
+
         <script>
             const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
             const $ = id => document.getElementById(id);
             const W = 900, H = 500;
-            const G = [{ x: 0, y: .3, name: "DOWN" }, { x: -.3, y: 0, name: "LEFT" }, { x: 0, y: -.3, name: "UP" }, { x: .3, y: 0, name: "RIGHT" }];
+            const G = [{ x: 0, y: .3, name: "DOWN", arrow: "↓" }, { x: -.3, y: 0, name: "LEFT", arrow: "←" }, { x: 0, y: -.3, name: "UP", arrow: "↑" }, { x: .3, y: 0, name: "RIGHT", arrow: "→" }];
             const levels = [
                 {
                     name: "LEVEL 1 — The First Order", recipe: "Garden Soup", lives: 3, maxEnergy: 100, cost: 15,
@@ -186,150 +314,129 @@
             let li = 0, stations = [], player, step, lives, gi, done, keys, particles, obstacles, frame, cooldown, energy, energyTick, ingredients, unlocked = 1;
             let score = 0, stars = 0, levelStart = 0, elapsed = 0, campaignWon = false, paused = false;
             let popups = [], stationPulse = [], shake = 0, gravityFlash = 0;
-            let audio = null, soundEnabled = true, ambienceTimer = null;
+            let audio = null, soundEnabled = true;
 
-            function initAudio() {
-                if (!audio) {
-                    const AC = window.AudioContext || window.webkitAudioContext;
-                    if (AC) audio = new AC();
-                }
-                if (audio && audio.state === "suspended") audio.resume();
-            }
+            function initAudio() { if (!audio) { let AC = window.AudioContext || window.webkitAudioContext; if (AC) audio = new AC(); } if (audio && audio.state === "suspended") audio.resume(); }
             function tone(freq = 440, duration = .12, type = "sine", volume = .07, endFreq = null) {
-                if (!soundEnabled) return;
-                initAudio(); if (!audio) return;
-                const osc = audio.createOscillator(), gain = audio.createGain();
-                osc.type = type; osc.frequency.setValueAtTime(freq, audio.currentTime);
-                if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, audio.currentTime + duration);
-                gain.gain.setValueAtTime(volume, audio.currentTime);
-                gain.gain.exponentialRampToValueAtTime(.001, audio.currentTime + duration);
-                osc.connect(gain); gain.connect(audio.destination);
-                osc.start(); osc.stop(audio.currentTime + duration);
+                if (!soundEnabled) return; initAudio(); if (!audio) return;
+                let o = audio.createOscillator(), g = audio.createGain(); o.type = type; o.frequency.setValueAtTime(freq, audio.currentTime);
+                if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, audio.currentTime + duration);
+                g.gain.setValueAtTime(volume, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + duration);
+                o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + duration);
             }
-            function sfx(name) {
-                if (!soundEnabled) return;
-                if (name === "collect") { tone(520, .12, "sine", .08, 850); setTimeout(() => tone(900, .1, "sine", .05), 80); }
-                if (name === "station") { tone(440, .12, "triangle", .07, 660); setTimeout(() => tone(660, .16, "triangle", .06, 880), 110); }
-                if (name === "gravity") { tone(280, .22, "sawtooth", .045, 720); }
-                if (name === "hit") { tone(170, .25, "square", .07, 65); }
-                if (name === "win") { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .3, "triangle", .07), i * 140)); }
-                if (name === "lose") { tone(300, .3, "triangle", .06, 180); setTimeout(() => tone(160, .4, "triangle", .06, 90), 250); }
-                if (name === "pause") { tone(500, .09, "sine", .04); }
+            function sfx(n) {
+                if (n === "collect") { tone(520, .12, "sine", .08, 850); setTimeout(() => tone(900, .1, "sine", .05), 80) }
+                if (n === "station") { tone(440, .12, "triangle", .07, 660); setTimeout(() => tone(660, .16, "triangle", .06, 880), 110) }
+                if (n === "gravity") tone(280, .22, "sawtooth", .045, 720);
+                if (n === "hit") tone(170, .25, "square", .07, 65);
+                if (n === "win") [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .3, "triangle", .07), i * 140));
+                if (n === "lose") { tone(300, .3, "triangle", .06, 180); setTimeout(() => tone(160, .4, "triangle", .06, 90), 250) }
+                if (n === "pause") tone(500, .09, "sine", .04);
             }
-            function ambience() {
-                if (!soundEnabled || paused || done) return;
-                tone(110, .3, "sine", .008);
-            }
-            function bestKey() { return "sgk_best_level_" + (li + 1); }
-            function getBest() { return Number(localStorage.getItem(bestKey()) || 0); }
+            function bestKey() { return "sgk_best_level_" + (li + 1) }
+            function getBest() { return Number(localStorage.getItem(bestKey()) || 0) }
             function reset() {
-                const d = levels[li]; paused = false; done = false; campaignWon = false;
+                let d = levels[li]; paused = false; done = false; campaignWon = false;
                 stations = d.stations.map(s => ({ name: s[0], icon: s[1], x: s[2], y: s[3], w: 135, h: 80 }));
-                player = { x: 35, y: 400, w: 34, h: 34, vx: 0, vy: 0 };
-                step = 0; lives = d.lives; gi = 0; keys = {}; particles = []; popups = []; stationPulse = [];
-                frame = 0; cooldown = 0; energy = d.maxEnergy; energyTick = 0; shake = 0; gravityFlash = 0;
-                score = 0; stars = 0; levelStart = performance.now(); elapsed = 0;
+                player = { x: 35, y: 400, w: 34, h: 34, vx: 0, vy: 0 }; step = 0; lives = d.lives; gi = 0; keys = {};
+                particles = []; popups = []; stationPulse = []; frame = 0; cooldown = 0; energy = d.maxEnergy; energyTick = 0;
+                shake = 0; gravityFlash = 0; score = 0; stars = 0; levelStart = performance.now(); elapsed = 0;
                 ingredients = [[250, 120], [610, 90], [800, 300]].map(p => ({ x: p[0], y: p[1], taken: false }));
                 obstacles = d.obstacles.map((o, i) => ({ x: o[0], y: o[1], w: o[2], h: o[3], bx: o[0], by: o[1], range: o[4], speed: o[5], axis: o[6], phase: i * 1.3 }));
                 $("levelName").textContent = d.name; $("recipe").textContent = d.recipe;
-                $("nextLevel").disabled = li === 1 || unlocked < 2; $("pause").textContent = "Ⅱ Pause";
-                $("message").textContent = "Reach " + stations[0].name + " and press E."; hud();
+                $("nextLevel").disabled = li === 1 || unlocked < 2;
+                $("pause").textContent = "Ⅱ Pause"; $("message").textContent = "Reach " + stations[0].name + " and press E.";
+                $("stars").textContent = "☆☆☆"; $("ratingText").textContent = "Complete the recipe to earn stars.";
+                $("statusText").textContent = "Kitchen ready. Waiting for your first station.";
+                $("objective").textContent = "Objective: Complete every station in order.";
+                hud();
             }
             function hud() {
-                $("progress").textContent = step + " / " + stations.length; $("lives").textContent = lives;
-                $("score").textContent = score.toLocaleString(); $("best").textContent = getBest().toLocaleString();
-                $("energy").textContent = Math.floor(energy); $("energyFill").style.width = energy / levels[li].maxEnergy * 100 + "%";
+                $("progress").textContent = step + " / " + stations.length;
+                $("lives").textContent = "❤️ " + lives; $("score").textContent = score.toLocaleString();
+                $("best").textContent = getBest().toLocaleString(); $("energy").textContent = Math.floor(energy);
+                $("energyFill").style.width = energy / levels[li].maxEnergy * 100 + "%";
                 $("energyFill").style.background = energy < 25 ? "#ff6868" : "#60d394";
+                $("gravity").textContent = G[gi].name + " " + G[gi].arrow;
+                let percent = Math.round(step / stations.length * 100);
+                $("percent").textContent = percent + "%"; $("progressFill").style.width = percent + "%";
+                $("stationLabel").textContent = done ? "Recipe completed!" : "Next: " + stations[step].name;
+                $("campaignLabel").textContent = "Campaign: " + (li + 1) + " / 2";
+                $("campaignText").textContent = "Level 1: " + (unlocked >= 2 ? "Completed / Unlocked" : "In progress");
+                $("level2Text").textContent = "Level 2: " + (unlocked >= 2 ? (li === 1 ? "In progress" : "Unlocked") : "Locked");
             }
-            function hit(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
-            function near(s) { return Math.hypot(player.x + 17 - s.x - s.w / 2, player.y + 17 - s.y - s.h / 2) < 105; }
-            function addScore(n) { score += n; hud(); }
-            function popup(x, y, text, color = "#ffd166") { popups.push({ x, y, text, color, life: 65 }); }
+            function hit(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y }
+            function near(s) { return Math.hypot(player.x + 17 - s.x - s.w / 2, player.y + 17 - s.y - s.h / 2) < 105 }
+            function addScore(n) { score += n; hud() }
+            function popup(x, y, text, color = "#ffd166") { popups.push({ x, y, text, color, life: 65 }) }
             function activate() {
                 if (done || paused) return;
                 if (near(stations[step])) {
-                    const s = stations[step]; step++; addScore(250); sfx("station");
-                    burst(s.x + s.w / 2, s.y + s.h / 2, "#ffd166", 28); stationPulse.push({ x: s.x, y: s.y, w: s.w, h: s.h, life: 35 });
+                    let s = stations[step]; step++; addScore(250); sfx("station");
+                    burst(s.x + s.w / 2, s.y + s.h / 2, "#ffd166", 28);
+                    stationPulse.push({ x: s.x, y: s.y, w: s.w, h: s.h, life: 35 });
                     popup(s.x + s.w / 2, s.y - 10, "+250", "#ffd166");
                     if (step === stations.length) finishLevel();
-                    else $("message").textContent = "Station completed! +250 points. Next: " + stations[step].name + ".";
+                    else { $("message").textContent = "Station completed! Next: " + stations[step].name; $("statusText").textContent = s.name + " completed successfully." }
+                    $("objective").textContent = done ? "All stations completed!" : "Reach " + stations[step].name + " next.";
                     hud();
                 } else $("message").textContent = "Move closer to " + stations[step].name + ".";
             }
             function finishLevel() {
                 done = true; elapsed = (performance.now() - levelStart) / 1000;
-                const timeBonus = Math.max(0, Math.round(600 - Math.max(0, elapsed - 60) * 5));
-                const lifeBonus = lives * 150; addScore(timeBonus + lifeBonus);
-                stars = score >= 2200 ? 3 : score >= 1300 ? 2 : 1;
+                let timeBonus = Math.max(0, Math.round(600 - Math.max(0, elapsed - 60) * 5));
+                addScore(timeBonus + lives * 150); stars = score >= 2200 ? 3 : score >= 1300 ? 2 : 1;
                 if (score > getBest()) localStorage.setItem(bestKey(), score);
-                sfx("win"); popup(450, 80, "LEVEL COMPLETE!", "#8ff0b3");
-                if (li === 0) { unlocked = 2; $("message").textContent = "🌟 Garden Soup complete! " + stars + "/3 stars. Level 2 unlocked!"; $("nextLevel").disabled = false; }
-                else { campaignWon = true; $("message").textContent = "🏆 CAMPAIGN COMPLETE! Both recipes successfully served!"; }
+                sfx("win"); $("stars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+                $("ratingText").textContent = stars + " out of 3 stars earned!";
+                $("statusText").textContent = "Recipe successfully prepared and served!";
+                $("objective").textContent = "Mission complete. Excellent kitchen work!";
+                if (li === 0) { unlocked = 2; $("message").textContent = "Garden Soup completed! Level 2 unlocked."; $("nextLevel").disabled = false }
+                else { campaignWon = true; $("message").textContent = "CAMPAIGN COMPLETE! Both recipes served!" }
                 hud();
             }
             function rotate() {
                 if (done || paused) return;
-                let cost = levels[li].cost;
-                if (energy < cost) { $("message").textContent = "Not enough energy! Collect green orbs or wait."; return; }
+                let cost = levels[li].cost; if (energy < cost) { $("message").textContent = "Not enough energy! Collect green orbs."; return }
                 energy -= cost; gi = (gi + 1) % 4; gravityFlash = 24; sfx("gravity");
                 burst(player.x + 17, player.y + 17, "#8bd5ff", 18);
                 popup(player.x + 17, player.y - 10, "GRAVITY: " + G[gi].name, "#8bd5ff"); hud();
-                $("message").textContent = "Gravity: " + G[gi].name;
+                $("message").textContent = "Gravity rotated: " + G[gi].name;
             }
-            function togglePause() {
-                if (done) return; paused = !paused; keys = {}; sfx("pause");
-                $("pause").textContent = paused ? "▶ Resume" : "Ⅱ Pause";
-                $("message").textContent = paused ? "Game paused. Press P or Resume to continue." : "Game resumed!";
-            }
-            function burst(x, y, color, count = 15) {
-                for (let i = 0; i < count; i++) { let a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 5; particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 25 + Math.random() * 20, max: 45, color, size: 2 + Math.random() * 4 }); }
-            }
+            function togglePause() { if (done) return; paused = !paused; keys = {}; sfx("pause"); $("pause").textContent = paused ? "▶ Resume" : "Ⅱ Pause"; $("message").textContent = paused ? "Game paused." : "Game resumed." }
+            function burst(x, y, color, count = 15) { for (let i = 0; i < count; i++) { let a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 5; particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 25 + Math.random() * 20, max: 45, color, size: 2 + Math.random() * 4 }) } }
             function updateResources() {
-                if (++energyTick >= 35) { energy = Math.min(levels[li].maxEnergy, energy + 2); energyTick = 0; }
-                ingredients.forEach(o => {
-                    if (!o.taken && Math.hypot(player.x + 17 - o.x, player.y + 17 - o.y) < 28) {
-                        o.taken = true; energy = Math.min(levels[li].maxEnergy, energy + 25); addScore(100);
-                        sfx("collect"); burst(o.x, o.y, "#62e6a1", 25); popup(o.x, o.y - 12, "+100 SCORE", "#62e6a1");
-                        $("message").textContent = "Energy collected! +25 energy, +100 score.";
-                    }
-                }); hud();
+                if (++energyTick >= 35) { energy = Math.min(levels[li].maxEnergy, energy + 2); energyTick = 0 }
+                ingredients.forEach(o => { if (!o.taken && Math.hypot(player.x + 17 - o.x, player.y + 17 - o.y) < 28) { o.taken = true; energy = Math.min(levels[li].maxEnergy, energy + 25); addScore(100); sfx("collect"); burst(o.x, o.y, "#62e6a1", 25); popup(o.x, o.y - 12, "+100 SCORE", "#62e6a1"); $("message").textContent = "Energy collected! +25 energy."; } })
+                hud();
             }
-            function updateObstacles() {
-                obstacles.forEach(o => { let v = Math.sin(frame * o.speed / 30 + o.phase) * o.range; if (o.axis === "x") o.x = o.bx + v; else o.y = o.by + v; });
-            }
+            function updateObstacles() { obstacles.forEach(o => { let v = Math.sin(frame * o.speed / 30 + o.phase) * o.range; if (o.axis === "x") o.x = o.bx + v; else o.y = o.by + v }) }
             function damage() {
-                if (cooldown || done) return;
-                lives--; cooldown = 80; player.x = 35; player.y = 400; player.vx = 0; player.vy = 0;
-                shake = 13; sfx("hit"); burst(55, 410, "#ff6464", 25); popup(70, 380, "-1 LIFE", "#ff6464"); hud();
-                if (lives <= 0) { done = true; sfx("lose"); $("message").textContent = "Game over! Press R to retry."; }
+                if (cooldown || done) return; lives--; cooldown = 80; player.x = 35; player.y = 400; player.vx = 0; player.vy = 0; shake = 13; sfx("hit"); burst(55, 410, "#ff6464", 25); popup(70, 380, "-1 LIFE", "#ff6464"); hud();
+                $("statusText").textContent = "Warning! Hot obstacle collision.";
+                if (lives <= 0) { done = true; sfx("lose"); $("message").textContent = "Game over! Press R to retry." }
                 else $("message").textContent = "Hazard collision! Lives remaining: " + lives;
             }
             function physics() {
-                const g = G[gi], solids = levels[li].platforms.map(p => ({ x: p[0], y: p[1], w: p[2], h: p[3] }));
-                if (keys.ArrowLeft) player.vx -= .48; if (keys.ArrowRight) player.vx += .48;
-                if (keys.ArrowUp) player.vy -= .48; if (keys.ArrowDown) player.vy += .48;
+                let g = G[gi], solids = levels[li].platforms.map(p => ({ x: p[0], y: p[1], w: p[2], h: p[3] }));
+                if (keys.ArrowLeft) player.vx -= .48; if (keys.ArrowRight) player.vx += .48; if (keys.ArrowUp) player.vy -= .48; if (keys.ArrowDown) player.vy += .48;
                 player.vx = (player.vx + g.x) * .92; player.vy = (player.vy + g.y) * .92;
                 player.vx = Math.max(-5.5, Math.min(5.5, player.vx)); player.vy = Math.max(-5.5, Math.min(5.5, player.vy));
                 player.x += player.vx;
-                for (const s of solids) if (hit(player, s)) { if (player.vx > 0) player.x = s.x - player.w; else if (player.vx < 0) player.x = s.x + s.w; player.vx = 0; }
+                for (let s of solids) if (hit(player, s)) { if (player.vx > 0) player.x = s.x - player.w; else if (player.vx < 0) player.x = s.x + s.w; player.vx = 0 }
                 player.y += player.vy;
-                for (const s of solids) if (hit(player, s)) { if (player.vy > 0) player.y = s.y - player.h; else if (player.vy < 0) player.y = s.y + s.h; player.vy = 0; }
+                for (let s of solids) if (hit(player, s)) { if (player.vy > 0) player.y = s.y - player.h; else if (player.vy < 0) player.y = s.y + s.h; player.vy = 0 }
                 player.x = Math.max(18, Math.min(W - player.w - 18, player.x)); player.y = Math.max(18, Math.min(H - player.h - 18, player.y));
-                if (cooldown === 0) { for (const o of obstacles) if (hit(player, o)) { damage(); break; } }
+                if (cooldown === 0) { for (let o of obstacles) if (hit(player, o)) { damage(); break } }
                 if (cooldown > 0) cooldown--;
             }
             function background() {
                 ctx.fillStyle = li === 0 ? "#171e2c" : "#251923"; ctx.fillRect(0, 0, W, H);
                 ctx.strokeStyle = li === 0 ? "#263148" : "#49303a";
-                for (let x = 30; x < W; x += 30) { ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, 465); ctx.stroke(); }
-                for (let y = 30; y < 465; y += 30) { ctx.beginPath(); ctx.moveTo(18, y); ctx.lineTo(882, y); ctx.stroke(); }
-                const glow = ctx.createRadialGradient(450, 220, 20, 450, 220, 420);
-                glow.addColorStop(0, "rgba(255,209,102,.055)"); glow.addColorStop(1, "rgba(255,209,102,0)");
-                ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+                for (let x = 30; x < W; x += 30) { ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, 465); ctx.stroke() }
+                for (let y = 30; y < 465; y += 30) { ctx.beginPath(); ctx.moveTo(18, y); ctx.lineTo(882, y); ctx.stroke() }
             }
-            function drawPlatforms() {
-                levels[li].platforms.forEach(p => { ctx.fillStyle = "#46536c"; ctx.fillRect(...p); ctx.fillStyle = "#71809a"; ctx.fillRect(p[0], p[1], p[2], 4); });
-            }
+            function drawPlatforms() { levels[li].platforms.forEach(p => { ctx.fillStyle = "#46536c"; ctx.fillRect(...p); ctx.fillStyle = "#71809a"; ctx.fillRect(p[0], p[1], p[2], 4) }) }
             function drawStations() {
                 stations.forEach((s, i) => {
                     let active = i === step && !done, pulse = active ? Math.sin(frame * .08) * 3 : 0;
@@ -339,89 +446,63 @@
                     ctx.textAlign = "center"; ctx.font = "27px Arial"; ctx.fillStyle = "white"; ctx.fillText(s.icon, s.x + 67, s.y + 33);
                     ctx.font = "bold 11px Arial"; ctx.fillStyle = active ? "#8ff0b3" : "#c2cce0"; ctx.fillText(s.name, s.x + 67, s.y + 55);
                     ctx.font = "10px Arial"; ctx.fillStyle = "#aab4c9"; ctx.fillText(i < step ? "✓ DONE" : active ? "NEXT" : "LOCKED", s.x + 67, s.y + 70);
-                    if (active) { ctx.strokeStyle = "#ffd166"; ctx.setLineDash([5, 5]); ctx.strokeRect(s.x - 6, s.y - 6, s.w + 12, s.h + 12); ctx.setLineDash([]); }
+                    if (active) { ctx.strokeStyle = "#ffd166"; ctx.setLineDash([5, 5]); ctx.strokeRect(s.x - 6, s.y - 6, s.w + 12, s.h + 12); ctx.setLineDash([]) }
                 }); ctx.textAlign = "left";
             }
-            function drawHazards() {
-                obstacles.forEach(o => {
-                    ctx.shadowBlur = 10; ctx.shadowColor = "#ff5364"; ctx.fillStyle = "#a33342"; ctx.fillRect(o.x, o.y, o.w, o.h); ctx.shadowBlur = 0;
-                    ctx.fillStyle = "#ff6b73"; ctx.fillRect(o.x + 4, o.y + 3, Math.max(0, o.w - 8), 4);
-                    ctx.fillStyle = "#ffe0e0"; ctx.font = "10px Arial"; ctx.fillText("HOT", o.x + Math.max(3, o.w / 2 - 10), o.y + Math.max(13, o.h / 2 + 4));
-                });
-            }
-            function drawIngredients() {
-                ingredients.forEach(o => {
-                    if (o.taken) return; let pulse = 1 + Math.sin(frame * .12) * .18;
-                    ctx.save(); ctx.translate(o.x, o.y); ctx.scale(pulse, pulse); ctx.shadowBlur = 18; ctx.shadowColor = "#62e6a1";
-                    ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fillStyle = "#62e6a1"; ctx.fill(); ctx.shadowBlur = 0;
-                    ctx.fillStyle = "#123b2a"; ctx.font = "bold 14px Arial"; ctx.textAlign = "center"; ctx.fillText("+", 0, 5); ctx.restore();
-                }); ctx.textAlign = "left";
-            }
-            function drawPlayer() {
-                let bob = Math.sin(frame * .18) * 2;
-                ctx.globalAlpha = cooldown > 0 && Math.floor(frame / 5) % 2 === 0 ? .35 : 1;
-                ctx.shadowBlur = 12; ctx.shadowColor = "#ffd166"; ctx.fillStyle = "#ffd166";
-                ctx.fillRect(player.x, player.y + bob, player.w, player.h); ctx.shadowBlur = 0;
-                ctx.font = "24px Arial"; ctx.textAlign = "center"; ctx.fillText("🧺", player.x + 17, player.y + 27 + bob);
-                ctx.globalAlpha = 1; ctx.textAlign = "left";
-            }
+            function drawHazards() { obstacles.forEach(o => { ctx.shadowBlur = 10; ctx.shadowColor = "#ff5364"; ctx.fillStyle = "#a33342"; ctx.fillRect(o.x, o.y, o.w, o.h); ctx.shadowBlur = 0; ctx.fillStyle = "#ff6b73"; ctx.fillRect(o.x + 4, o.y + 3, Math.max(0, o.w - 8), 4); ctx.fillStyle = "#ffe0e0"; ctx.font = "10px Arial"; ctx.fillText("HOT", o.x + Math.max(3, o.w / 2 - 10), o.y + Math.max(13, o.h / 2 + 4)) }) }
+            function drawIngredients() { ingredients.forEach(o => { if (o.taken) return; let pulse = 1 + Math.sin(frame * .12) * .18; ctx.save(); ctx.translate(o.x, o.y); ctx.scale(pulse, pulse); ctx.shadowBlur = 18; ctx.shadowColor = "#62e6a1"; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fillStyle = "#62e6a1"; ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "#123b2a"; ctx.font = "bold 14px Arial"; ctx.textAlign = "center"; ctx.fillText("+", 0, 5); ctx.restore() }); ctx.textAlign = "left" }
+            function drawPlayer() { let bob = Math.sin(frame * .18) * 2; ctx.globalAlpha = cooldown > 0 && Math.floor(frame / 5) % 2 === 0 ? .35 : 1; ctx.shadowBlur = 12; ctx.shadowColor = "#ffd166"; ctx.fillStyle = "#ffd166"; ctx.fillRect(player.x, player.y + bob, player.w, player.h); ctx.shadowBlur = 0; ctx.font = "24px Arial"; ctx.textAlign = "center"; ctx.fillText("🧺", player.x + 17, player.y + 27 + bob); ctx.globalAlpha = 1; ctx.textAlign = "left" }
             function drawParticles() {
-                particles.forEach(p => { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy *= .97; p.life--; });
+                particles.forEach(p => { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); p.x += p.vx; p.y += p.vy; p.vx *= .97; p.vy *= .97; p.life-- });
                 ctx.globalAlpha = 1; particles = particles.filter(p => p.life > 0);
-                stationPulse.forEach(p => { ctx.globalAlpha = p.life / 35; ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 3; ctx.strokeRect(p.x - p.life, p.y - p.life, p.w + p.life * 2, p.h + p.life * 2); p.life--; });
+                stationPulse.forEach(p => { ctx.globalAlpha = p.life / 35; ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 3; ctx.strokeRect(p.x - p.life, p.y - p.life, p.w + p.life * 2, p.h + p.life * 2); p.life-- });
                 stationPulse = stationPulse.filter(p => p.life > 0); ctx.globalAlpha = 1;
-                popups.forEach(p => { ctx.globalAlpha = p.life / 65; ctx.fillStyle = p.color; ctx.font = "bold 16px Arial"; ctx.textAlign = "center"; ctx.fillText(p.text, p.x, p.y - (65 - p.life) * .5); p.life--; });
+                popups.forEach(p => { ctx.globalAlpha = p.life / 65; ctx.fillStyle = p.color; ctx.font = "bold 16px Arial"; ctx.textAlign = "center"; ctx.fillText(p.text, p.x, p.y - (65 - p.life) * .5); p.life-- });
                 popups = popups.filter(p => p.life > 0); ctx.globalAlpha = 1; ctx.textAlign = "left";
             }
             function overlay(title, subtitle, color) {
-                ctx.fillStyle = "rgba(9,15,25,.91)"; ctx.fillRect(125, 100, 650, 300);
-                ctx.textAlign = "center"; ctx.fillStyle = color; ctx.font = "bold 32px Arial"; ctx.fillText(title, 450, 155);
+                ctx.fillStyle = "rgba(9,15,25,.91)"; ctx.fillRect(125, 100, 650, 300); ctx.textAlign = "center";
+                ctx.fillStyle = color; ctx.font = "bold 32px Arial"; ctx.fillText(title, 450, 155);
                 ctx.fillStyle = "#ffd166"; ctx.font = "bold 29px Arial"; ctx.fillText("★".repeat(stars) + "☆".repeat(3 - stars), 450, 205);
                 ctx.fillStyle = "white"; ctx.font = "17px Arial"; ctx.fillText(subtitle, 450, 245);
-                ctx.font = "15px Arial"; ctx.fillText("Score: " + score.toLocaleString() + "  |  Best: " + getBest().toLocaleString(), 450, 285);
+                ctx.font = "15px Arial"; ctx.fillText("Score: " + score.toLocaleString() + " | Best: " + getBest().toLocaleString(), 450, 285);
                 ctx.fillStyle = "#c2cce0"; ctx.fillText("Press R to retry · Choose an unlocked level", 450, 350); ctx.textAlign = "left";
             }
             function draw() {
-                ctx.save();
-                if (shake > 0) { ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= .85; if (shake < .5) shake = 0; }
+                ctx.save(); if (shake > 0) { ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= .85; if (shake < .5) shake = 0 }
                 background(); drawPlatforms(); drawStations(); drawHazards(); drawIngredients(); drawPlayer(); drawParticles();
-                if (gravityFlash > 0) { ctx.fillStyle = "rgba(120,190,255," + (gravityFlash / 90) + ")"; ctx.fillRect(0, 0, W, H); gravityFlash--; }
-                if (!done && !paused) { ctx.fillStyle = "#e4ebf7"; ctx.font = "14px Arial"; ctx.fillText("NEXT: " + stations[step].name, 28, 40); if (near(stations[step])) { ctx.fillStyle = "#8ff0b3"; ctx.fillText("Press E to activate", 28, 63); } }
-                if (done && campaignWon) overlay("🏆 CAMPAIGN VICTORY!", "Both kitchen recipes successfully served", "#ffd166");
+                if (gravityFlash > 0) { ctx.fillStyle = "rgba(120,190,255," + (gravityFlash / 90) + ")"; ctx.fillRect(0, 0, W, H); gravityFlash-- }
+                if (!done && !paused) { ctx.fillStyle = "#e4ebf7"; ctx.font = "14px Arial"; ctx.fillText("NEXT: " + stations[step].name, 28, 40); if (near(stations[step])) { ctx.fillStyle = "#8ff0b3"; ctx.fillText("Press E to activate", 28, 63) } }
+                if (done && campaignWon) overlay("🏆 CAMPAIGN VICTORY!", "Both kitchen recipes successfully served!", "#ffd166");
                 else if (done && step === stations.length) overlay("RECIPE COMPLETE!", "Your kitchen order is finished", "#ffd166");
                 else if (done && lives <= 0) overlay("GAME OVER", "Your kitchen shift has ended", "#ff7777");
-                if (paused) { ctx.fillStyle = "rgba(5,10,20,.78)"; ctx.fillRect(0, 0, W, H); ctx.textAlign = "center"; ctx.fillStyle = "#ffd166"; ctx.font = "bold 42px Arial"; ctx.fillText("PAUSED", 450, 225); ctx.fillStyle = "white"; ctx.font = "18px Arial"; ctx.fillText("Press P or click Resume to continue", 450, 265); ctx.textAlign = "left"; }
+                if (paused) { ctx.fillStyle = "rgba(5,10,20,.78)"; ctx.fillRect(0, 0, W, H); ctx.textAlign = "center"; ctx.fillStyle = "#ffd166"; ctx.font = "bold 42px Arial"; ctx.fillText("PAUSED", 450, 225); ctx.fillStyle = "white"; ctx.font = "18px Arial"; ctx.fillText("Press P or click Resume to continue", 450, 265); ctx.textAlign = "left" }
                 ctx.restore();
             }
             function loop() {
                 frame++;
-                if (!done && !paused) { updateObstacles(); physics(); updateResources(); }
+                if (!done && !paused) {
+                    updateObstacles(); physics(); updateResources(); elapsed = (performance.now() - levelStart) / 1000;
+                    let sec = Math.floor(elapsed); $("timer").textContent = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0")
+                }
                 draw(); requestAnimationFrame(loop);
             }
-            function changeLevel(n) { if (n < 0 || n > 1 || n + 1 > unlocked) return; li = n; reset(); }
-            function toggleSound() {
-                soundEnabled = !soundEnabled;
-                $("sound").textContent = soundEnabled ? "🔊 Sound ON" : "🔇 Sound OFF";
-                if (soundEnabled) { initAudio(); tone(600, .12, "sine", .05); }
-            }
+            function changeLevel(n) { if (n < 0 || n > 1 || n + 1 > unlocked) return; li = n; reset() }
+            function toggleSound() { soundEnabled = !soundEnabled; $("sound").textContent = soundEnabled ? "🔊 Sound ON" : "🔇 Sound OFF"; if (soundEnabled) { initAudio(); tone(600, .12, "sine", .05) } }
             window.addEventListener("keydown", e => {
                 if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
-                if (e.key.toLowerCase() === "p") { if (!e.repeat) togglePause(); return; }
-                if (e.key.toLowerCase() === "r") { if (!e.repeat) reset(); return; }
-                if (e.key.toLowerCase() === "m") { if (!e.repeat) toggleSound(); return; }
-                if (paused || done) return;
-                keys[e.key] = true; if (e.repeat) return;
-                if (e.key.toLowerCase() === "e") activate();
-                if (e.key.toLowerCase() === "q") rotate();
+                if (e.key.toLowerCase() === "p") { if (!e.repeat) togglePause(); return }
+                if (e.key.toLowerCase() === "r") { if (!e.repeat) reset(); return }
+                if (e.key.toLowerCase() === "m") { if (!e.repeat) toggleSound(); return }
+                if (paused || done) return; keys[e.key] = true; if (e.repeat) return;
+                if (e.key.toLowerCase() === "e") activate(); if (e.key.toLowerCase() === "q") rotate();
             });
             window.addEventListener("keyup", e => keys[e.key] = false);
-            $("activate").onclick = () => { initAudio(); activate(); };
-            $("rotate").onclick = () => { initAudio(); rotate(); };
+            $("activate").onclick = () => { initAudio(); activate() };
+            $("rotate").onclick = () => { initAudio(); rotate() };
             $("pause").onclick = togglePause; $("restart").onclick = reset;
-            $("nextLevel").onclick = () => changeLevel(1);
-            $("levelOne").onclick = () => changeLevel(0); $("levelTwo").onclick = () => changeLevel(1);
-            $("sound").onclick = toggleSound;
-            $("help").onclick = () => { $("helpPanel").hidden = !$("helpPanel").hidden; };
+            $("nextLevel").onclick = () => changeLevel(1); $("levelOne").onclick = () => changeLevel(0); $("levelTwo").onclick = () => changeLevel(1);
+            $("sound").onclick = toggleSound; $("help").onclick = () => { $("helpPanel").hidden = !$("helpPanel").hidden };
             canvas.addEventListener("pointerdown", initAudio);
             reset(); loop();
         </script>
