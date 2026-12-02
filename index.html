@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Sequence Gravity Kitchens</title>
     <style>
         * {
@@ -110,247 +110,302 @@
         <header>
             <div>
                 <h1>🍳 Sequence Gravity Kitchens</h1>
-                <div class="sub">LEVEL 1 — The First Order</div>
+                <div class="sub" id="levelName">LEVEL 1 — The First Order</div>
             </div>
-            <div class="sub">Phase 8: Dynamic Obstacles</div>
+            <div class="sub">Phase 9: Two-Level Campaign</div>
         </header>
         <section class="hud">
-            <div class="stat">Recipe: <b>Garden Soup</b></div>
+            <div class="stat">Recipe: <b id="recipe">Garden Soup</b></div>
             <div class="stat">Progress: <b id="progress">0 / 4</b></div>
             <div class="stat">Gravity: <b id="gravity">DOWN</b></div>
             <div class="stat">Lives: <b id="lives">3</b></div>
-            <div class="stat">Hazards: <b id="hazards">2</b></div>
+            <div class="stat">Level: <b id="level">1</b></div>
         </section>
         <canvas id="game" width="900" height="500"></canvas>
         <div class="controls">
             <button id="activate">E — Activate Station</button>
             <button id="rotate">Q — Rotate Gravity</button>
-            <button id="restart">↻ Restart</button>
+            <button id="restart">↻ Restart Level</button>
+            <button id="nextLevel">Next Level →</button>
         </div>
-        <div id="message">Reach Storage and activate the first station.</div>
+        <div id="message">Welcome! Complete Level 1 to unlock Level 2.</div>
         <div class="instructions">
             Arrow keys: Move · Q: Rotate gravity · E: Activate station · R: Restart<br>
-            Avoid the moving hot trays and red hazard zones. Complete Storage → Preparation → Cooking → Service.
+            Level 1: Garden Soup. Level 2: Volcanic Pasta. Avoid moving hot obstacles!
         </div>
-    </main>
-    <script>
-        const canvas = document.getElementById("game");
-        const ctx = canvas.getContext("2d");
-        const $ = id => document.getElementById(id);
-        const W = 900, H = 500;
-        const names = ["DOWN", "LEFT", "UP", "RIGHT"];
-        const gravity = [{ x: 0, y: .28 }, { x: -.28, y: 0 }, { x: 0, y: -.28 }, { x: .28, y: 0 }];
+        <script>
+            const canvas = document.getElementById("game");
+            const ctx = canvas.getContext("2d");
+            const $ = id => document.getElementById(id);
+            const W = 900, H = 500;
+            const gravityNames = ["DOWN", "LEFT", "UP", "RIGHT"];
+            const gravity = [{ x: 0, y: .28 }, { x: -.28, y: 0 }, { x: 0, y: -.28 }, { x: .28, y: 0 }];
 
-        const stations = [
-            { name: "STORAGE", icon: "📦", x: 75, y: 350, w: 140, h: 90, task: "Collect ingredients." },
-            { name: "PREPARATION", icon: "🔪", x: 285, y: 350, w: 140, h: 90, task: "Prepare ingredients." },
-            { name: "COOKING", icon: "🍲", x: 495, y: 350, w: 140, h: 90, task: "Cook the soup." },
-            { name: "SERVICE", icon: "🍽️", x: 705, y: 350, w: 140, h: 90, task: "Serve the soup." }
-        ];
-        const platforms = [
-            { x: 0, y: 465, w: 900, h: 35 }, { x: 0, y: 0, w: 900, h: 18 },
-            { x: 0, y: 0, w: 18, h: 500 }, { x: 882, y: 0, w: 18, h: 500 },
-            { x: 220, y: 250, w: 125, h: 18 }, { x: 555, y: 190, w: 125, h: 18 }
-        ];
-
-        let player, step, lives, gi, done, keys, particles, obstacles, frame, hitCooldown;
-
-        function reset() {
-            player = { x: 45, y: 395, w: 34, h: 34, vx: 0, vy: 0 };
-            step = 0; lives = 3; gi = 0; done = false; keys = {}; particles = [];
-            frame = 0; hitCooldown = 0;
-            obstacles = [
-                { x: 365, y: 280, w: 75, h: 17, baseX: 365, baseY: 280, range: 90, speed: 1.5, axis: "x", phase: 0 },
-                { x: 710, y: 265, w: 17, h: 75, baseX: 710, baseY: 265, range: 75, speed: 1.3, axis: "y", phase: 1.7 },
-                { x: 455, y: 115, w: 85, h: 17, baseX: 455, baseY: 115, range: 115, speed: 1.1, axis: "x", phase: 3 }
+            const levels = [
+                {
+                    name: "LEVEL 1 — The First Order",
+                    recipe: "Garden Soup",
+                    lives: 3,
+                    stations: [
+                        ["STORAGE", "📦", 75, 350], ["PREPARATION", "🔪", 285, 350],
+                        ["COOKING", "🍲", 495, 350], ["SERVICE", "🍽️", 705, 350]
+                    ],
+                    platforms: [
+                        [0, 465, 900, 35], [0, 0, 900, 18], [0, 0, 18, 500], [882, 0, 18, 500],
+                        [220, 250, 125, 18], [555, 190, 125, 18]
+                    ],
+                    obstacles: [
+                        [365, 280, 75, 17, 90, 1.5, "x"],
+                        [710, 265, 17, 75, 75, 1.3, "y"],
+                        [455, 115, 85, 17, 115, 1.1, "x"]
+                    ]
+                },
+                {
+                    name: "LEVEL 2 — The Volcanic Kitchen",
+                    recipe: "Volcanic Pasta",
+                    lives: 4,
+                    stations: [
+                        ["PANTRY", "🥫", 45, 365], ["CHOPPING", "🔪", 210, 365],
+                        ["BOILING", "♨️", 375, 365], ["MIXING", "🥣", 540, 365],
+                        ["SERVING", "🍝", 705, 365]
+                    ],
+                    platforms: [
+                        [0, 465, 900, 35], [0, 0, 900, 18], [0, 0, 18, 500], [882, 0, 18, 500],
+                        [155, 280, 100, 16], [320, 205, 100, 16], [485, 275, 100, 16],
+                        [650, 190, 100, 16]
+                    ],
+                    obstacles: [
+                        [130, 170, 90, 16, 100, 1.9, "x"],
+                        [290, 305, 16, 70, 90, 1.7, "y"],
+                        [450, 125, 100, 16, 120, 2.1, "x"],
+                        [630, 285, 16, 75, 90, 1.8, "y"],
+                        [760, 120, 85, 16, 80, 2, "x"]
+                    ]
+                }
             ];
-            updateHUD();
-            $("message").textContent = "Reach Storage and activate the first station.";
-        }
-        function updateHUD() {
-            $("progress").textContent = step + " / 4";
-            $("gravity").textContent = names[gi];
-            $("lives").textContent = lives;
-        }
-        function hit(a, b) {
-            return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-        }
-        function near(s) {
-            return Math.hypot(player.x + 17 - (s.x + s.w / 2), player.y + 17 - (s.y + s.h / 2)) < 105;
-        }
-        function activate() {
-            if (done) return;
-            let s = stations[step];
-            if (near(s)) {
-                step++;
-                burst(player.x + 17, player.y + 17, "#ffd166");
-                if (step === 4) {
-                    done = true;
-                    $("message").textContent = "🎉 Garden Soup served! Level 1 completed!";
-                } else {
-                    $("message").textContent = "Station completed! Next: " + stations[step].name + ".";
-                }
+
+            let levelIndex = 0, player, step, lives, gi, done, keys, particles, obstacles, frame, hitCooldown, unlocked = 1;
+
+            function stationData() {
+                return levels[levelIndex].stations.map((s, i) => ({
+                    name: s[0], icon: s[1], x: s[2], y: s[3], w: 135, h: 80,
+                    task: "Complete " + s[0].toLowerCase() + "."
+                }));
+            }
+            let stations = [];
+
+            function reset() {
+                const data = levels[levelIndex];
+                stations = stationData();
+                player = { x: 35, y: 400, w: 34, h: 34, vx: 0, vy: 0 };
+                step = 0; lives = data.lives; gi = 0; done = false; keys = {}; particles = [];
+                frame = 0; hitCooldown = 0;
+                obstacles = data.obstacles.map((o, i) => ({
+                    x: o[0], y: o[1], w: o[2], h: o[3], baseX: o[0], baseY: o[1],
+                    range: o[4], speed: o[5], axis: o[6], phase: i * 1.3
+                }));
+                $("levelName").textContent = data.name;
+                $("recipe").textContent = data.recipe;
+                $("level").textContent = levelIndex + 1;
+                $("nextLevel").disabled = levelIndex === 1;
+                $("message").textContent = "Reach " + stations[0].name + " and press E.";
                 updateHUD();
-            } else $("message").textContent = "Move closer to " + s.name + " first.";
-        }
-        function rotate() {
-            if (done) return;
-            gi = (gi + 1) % 4; updateHUD();
-            $("message").textContent = "Gravity is now " + names[gi] + ".";
-        }
-        function burst(x, y, color) {
-            for (let i = 0; i < 16; i++)particles.push({
-                x, y, vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6,
-                life: 30, color
-            });
-        }
-        function updateObstacles() {
-            obstacles.forEach(o => {
-                const v = Math.sin(frame * o.speed / 30 + o.phase) * o.range;
-                if (o.axis === "x") o.x = o.baseX + v;
-                else o.y = o.baseY + v;
-            });
-        }
-        function damage() {
-            if (hitCooldown > 0 || done) return;
-            lives--; hitCooldown = 75;
-            player.x = 45; player.y = 395; player.vx = 0; player.vy = 0;
-            updateHUD();
-            burst(60, 410, "#ff6464");
-            if (lives <= 0) {
-                done = true;
-                $("message").textContent = "Game over! Press Restart to try again.";
-            } else {
-                $("message").textContent = "⚠ Hot tray collision! Watch the moving obstacles. Lives left: " + lives;
             }
-        }
-        function move() {
-            let g = gravity[gi];
-            if (keys.ArrowLeft) player.vx -= .5;
-            if (keys.ArrowRight) player.vx += .5;
-            if (keys.ArrowUp) player.vy -= .5;
-            if (keys.ArrowDown) player.vy += .5;
-            player.vx = (player.vx + g.x) * .91;
-            player.vy = (player.vy + g.y) * .91;
-            player.vx = Math.max(-5, Math.min(5, player.vx));
-            player.vy = Math.max(-5, Math.min(5, player.vy));
+            function updateHUD() {
+                $("progress").textContent = step + " / " + stations.length;
+                $("gravity").textContent = gravityNames[gi];
+                $("lives").textContent = lives;
+            }
+            function hit(a, b) {
+                return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+            }
+            function near(s) {
+                return Math.hypot(player.x + 17 - (s.x + s.w / 2), player.y + 17 - (s.y + s.h / 2)) < 105;
+            }
+            function activate() {
+                if (done) return;
+                const s = stations[step];
+                if (near(s)) {
+                    step++;
+                    burst(player.x + 17, player.y + 17, "#ffd166");
+                    if (step === stations.length) {
+                        done = true;
+                        if (levelIndex === 0) unlocked = 2;
+                        $("message").textContent = "🎉 " + levels[levelIndex].recipe + " completed!";
+                    } else $("message").textContent = "Station completed! Next: " + stations[step].name + ".";
+                    updateHUD();
+                } else $("message").textContent = "Move closer to " + s.name + " first.";
+            }
+            function rotate() {
+                if (done) return;
+                gi = (gi + 1) % 4; updateHUD();
+                $("message").textContent = "Gravity changed to " + gravityNames[gi] + ".";
+            }
+            function burst(x, y, color) {
+                for (let i = 0; i < 16; i++)particles.push({
+                    x, y, vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6,
+                    life: 30, color
+                });
+            }
+            function updateObstacles() {
+                obstacles.forEach(o => {
+                    let v = Math.sin(frame * o.speed / 30 + o.phase) * o.range;
+                    if (o.axis === "x") o.x = o.baseX + v;
+                    else o.y = o.baseY + v;
+                });
+            }
+            function damage() {
+                if (hitCooldown > 0 || done) return;
+                lives--; hitCooldown = 75;
+                player.x = 35; player.y = 400; player.vx = 0; player.vy = 0;
+                updateHUD();
+                burst(60, 410, "#ff6464");
+                if (lives <= 0) {
+                    done = true; $("message").textContent = "Kitchen closed! Press R to retry this level.";
+                } else $("message").textContent = "Hot obstacle! Lives remaining: " + lives;
+            }
+            function move() {
+                let g = gravity[gi];
+                if (keys.ArrowLeft) player.vx -= .5;
+                if (keys.ArrowRight) player.vx += .5;
+                if (keys.ArrowUp) player.vy -= .5;
+                if (keys.ArrowDown) player.vy += .5;
+                player.vx = (player.vx + g.x) * .91;
+                player.vy = (player.vy + g.y) * .91;
+                player.vx = Math.max(-5, Math.min(5, player.vx));
+                player.vy = Math.max(-5, Math.min(5, player.vy));
 
-            player.x += player.vx;
-            for (const p of platforms) {
-                if (hit(player, p)) {
-                    if (player.vx > 0) player.x = p.x - player.w;
-                    else if (player.vx < 0) player.x = p.x + p.w;
-                    player.vx = 0;
+                player.x += player.vx;
+                for (const p of levels[levelIndex].platforms) {
+                    let b = { x: p[0], y: p[1], w: p[2], h: p[3] };
+                    if (hit(player, b)) {
+                        if (player.vx > 0) player.x = b.x - player.w;
+                        else if (player.vx < 0) player.x = b.x + b.w;
+                        player.vx = 0;
+                    }
+                }
+                player.y += player.vy;
+                for (const p of levels[levelIndex].platforms) {
+                    let b = { x: p[0], y: p[1], w: p[2], h: p[3] };
+                    if (hit(player, b)) {
+                        if (player.vy > 0) player.y = b.y - player.h;
+                        else if (player.vy < 0) player.y = b.y + b.h;
+                        player.vy = 0;
+                    }
+                }
+                player.x = Math.max(18, Math.min(W - player.w - 18, player.x));
+                player.y = Math.max(18, Math.min(H - player.h - 18, player.y));
+                if (hitCooldown === 0) {
+                    for (const o of obstacles) if (hit(player, o)) { damage(); break; }
+                }
+                if (hitCooldown > 0) hitCooldown--;
+            }
+            function background() {
+                ctx.fillStyle = levelIndex === 0 ? "#171e2c" : "#251923";
+                ctx.fillRect(0, 0, W, H);
+                ctx.strokeStyle = levelIndex === 0 ? "#263148" : "#49303a";
+                for (let x = 30; x < W; x += 30) { ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, 465); ctx.stroke(); }
+                for (let y = 30; y < 465; y += 30) { ctx.beginPath(); ctx.moveTo(18, y); ctx.lineTo(882, y); ctx.stroke(); }
+            }
+            function drawPlatforms() {
+                levels[levelIndex].platforms.forEach(p => {
+                    ctx.fillStyle = "#46536c"; ctx.fillRect(p[0], p[1], p[2], p[3]);
+                    ctx.fillStyle = "#71809a"; ctx.fillRect(p[0], p[1], p[2], 4);
+                });
+            }
+            function drawStations() {
+                stations.forEach((s, i) => {
+                    let active = i === step && !done;
+                    ctx.fillStyle = active ? "#344b43" : "#242e40";
+                    ctx.strokeStyle = active ? "#75e0a0" : "#53617a"; ctx.lineWidth = active ? 3 : 2;
+                    ctx.fillRect(s.x, s.y, s.w, s.h); ctx.strokeRect(s.x, s.y, s.w, s.h);
+                    ctx.textAlign = "center"; ctx.font = "27px Arial"; ctx.fillStyle = "white";
+                    ctx.fillText(s.icon, s.x + 67, s.y + 33);
+                    ctx.font = "bold 11px Arial"; ctx.fillStyle = active ? "#8ff0b3" : "#c2cce0";
+                    ctx.fillText(s.name, s.x + 67, s.y + 55);
+                    ctx.font = "10px Arial"; ctx.fillStyle = "#aab4c9";
+                    ctx.fillText(i < step ? "✓ DONE" : active ? "NEXT" : "LOCKED", s.x + 67, s.y + 70);
+                    if (active) {
+                        ctx.strokeStyle = "#ffd166"; ctx.setLineDash([5, 5]);
+                        ctx.strokeRect(s.x - 6, s.y - 6, s.w + 12, s.h + 12); ctx.setLineDash([]);
+                    }
+                });
+                ctx.textAlign = "left";
+            }
+            function drawObstacles() {
+                obstacles.forEach(o => {
+                    ctx.fillStyle = "#a33342"; ctx.fillRect(o.x, o.y, o.w, o.h);
+                    ctx.fillStyle = "#ff6b73"; ctx.fillRect(o.x + 4, o.y + 3, o.w - 8, 4);
+                    ctx.fillStyle = "#ffe0e0"; ctx.font = "10px Arial";
+                    ctx.fillText("HOT", o.x + Math.max(3, o.w / 2 - 10), o.y + Math.max(13, o.h / 2 + 4));
+                });
+            }
+            function drawPlayer() {
+                ctx.globalAlpha = hitCooldown > 0 && Math.floor(frame / 5) % 2 === 0 ? .35 : 1;
+                ctx.fillStyle = "#ffd166"; ctx.fillRect(player.x, player.y, player.w, player.h);
+                ctx.font = "24px Arial"; ctx.textAlign = "center";
+                ctx.fillText("🧺", player.x + 17, player.y + 27);
+                ctx.globalAlpha = 1; ctx.textAlign = "left";
+            }
+            function drawParticles() {
+                particles.forEach(p => {
+                    ctx.globalAlpha = p.life / 30; ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, 5, 5); p.x += p.vx; p.y += p.vy; p.life--;
+                });
+                ctx.globalAlpha = 1; particles = particles.filter(p => p.life > 0);
+            }
+            function drawGuide() {
+                if (done) return;
+                ctx.fillStyle = "#e4ebf7"; ctx.font = "14px Arial";
+                ctx.fillText("NEXT: " + stations[step].name + " — " + stations[step].task, 28, 40);
+                if (near(stations[step])) {
+                    ctx.fillStyle = "#8ff0b3"; ctx.fillText("Press E to activate", 28, 64);
                 }
             }
-            player.y += player.vy;
-            for (const p of platforms) {
-                if (hit(player, p)) {
-                    if (player.vy > 0) player.y = p.y - player.h;
-                    else if (player.vy < 0) player.y = p.y + p.h;
-                    player.vy = 0;
-                }
-            }
-            player.x = Math.max(18, Math.min(W - player.w - 18, player.x));
-            player.y = Math.max(18, Math.min(H - player.h - 18, player.y));
-
-            if (hitCooldown === 0) {
-                for (const o of obstacles) if (hit(player, o)) { damage(); break; }
-            }
-            if (hitCooldown > 0) hitCooldown--;
-        }
-        function background() {
-            ctx.fillStyle = "#171e2c"; ctx.fillRect(0, 0, W, H);
-            ctx.strokeStyle = "#253148"; ctx.lineWidth = 1;
-            for (let x = 30; x < W; x += 30) { ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, 465); ctx.stroke(); }
-            for (let y = 30; y < 465; y += 30) { ctx.beginPath(); ctx.moveTo(18, y); ctx.lineTo(882, y); ctx.stroke(); }
-        }
-        function drawPlatforms() {
-            platforms.forEach(p => {
-                ctx.fillStyle = "#46536c"; ctx.fillRect(p.x, p.y, p.w, p.h);
-                ctx.fillStyle = "#71809a"; ctx.fillRect(p.x, p.y, p.w, 4);
-            });
-        }
-        function drawStations() {
-            stations.forEach((s, i) => {
-                let active = i === step && !done;
-                ctx.fillStyle = active ? "#344b43" : "#242e40";
-                ctx.strokeStyle = active ? "#75e0a0" : "#53617a"; ctx.lineWidth = active ? 3 : 2;
-                ctx.fillRect(s.x, s.y, s.w, s.h); ctx.strokeRect(s.x, s.y, s.w, s.h);
-                ctx.textAlign = "center"; ctx.font = "28px Arial"; ctx.fillStyle = "white";
-                ctx.fillText(s.icon, s.x + 70, s.y + 37);
-                ctx.font = "bold 12px Arial"; ctx.fillStyle = active ? "#8ff0b3" : "#c2cce0";
-                ctx.fillText(s.name, s.x + 70, s.y + 62);
-                ctx.font = "11px Arial"; ctx.fillStyle = "#aab4c9";
-                ctx.fillText(i < step ? "✓ DONE" : active ? "NEXT" : "LOCKED", s.x + 70, s.y + 79);
-                if (active) { ctx.strokeStyle = "#ffd166"; ctx.setLineDash([5, 5]); ctx.strokeRect(s.x - 6, s.y - 6, s.w + 12, s.h + 12); ctx.setLineDash([]); }
-            });
-            ctx.textAlign = "left";
-        }
-        function drawObstacles() {
-            obstacles.forEach(o => {
-                ctx.fillStyle = "#8e303d"; ctx.fillRect(o.x, o.y, o.w, o.h);
-                ctx.fillStyle = "#ff626e"; ctx.fillRect(o.x + 4, o.y + 3, o.w - 8, 4);
-                ctx.fillStyle = "#ffd1d1"; ctx.font = "11px Arial";
-                ctx.fillText("HOT", o.x + Math.max(3, o.w / 2 - 10), o.y + Math.max(13, o.h / 2 + 4));
-            });
-        }
-        function drawPlayer() {
-            ctx.globalAlpha = hitCooldown > 0 && Math.floor(frame / 5) % 2 === 0 ? .35 : 1;
-            ctx.fillStyle = "#ffd166"; ctx.fillRect(player.x, player.y, player.w, player.h);
-            ctx.font = "24px Arial"; ctx.textAlign = "center";
-            ctx.fillText("🧺", player.x + 17, player.y + 27);
-            ctx.globalAlpha = 1; ctx.textAlign = "left";
-        }
-        function drawParticles() {
-            particles.forEach(p => {
-                ctx.globalAlpha = p.life / 30; ctx.fillStyle = p.color;
-                ctx.fillRect(p.x, p.y, 5, 5); p.x += p.vx; p.y += p.vy; p.life--;
-            });
-            ctx.globalAlpha = 1; particles = particles.filter(p => p.life > 0);
-        }
-        function drawHUD() {
-            if (done) return;
-            const s = stations[step];
-            ctx.fillStyle = "#e4ebf7"; ctx.font = "14px Arial";
-            ctx.fillText("NEXT: " + s.name + " — " + s.task, 28, 40);
-            if (near(s)) { ctx.fillStyle = "#8ff0b3"; ctx.fillText("Press E to activate", 28, 64); }
-        }
-        function draw() {
-            background(); drawPlatforms(); drawStations(); drawObstacles(); drawHUD(); drawPlayer(); drawParticles();
-            if (done && step === 4) {
-                ctx.fillStyle = "rgba(9,15,25,.85)"; ctx.fillRect(220, 140, 460, 130);
-                ctx.textAlign = "center"; ctx.fillStyle = "#ffd166"; ctx.font = "bold 30px Arial";
-                ctx.fillText("ORDER SERVED!", 450, 195);
+            function drawOverlay(title, subtitle, color) {
+                ctx.fillStyle = "rgba(9,15,25,.86)"; ctx.fillRect(190, 150, 520, 150);
+                ctx.textAlign = "center"; ctx.fillStyle = color; ctx.font = "bold 30px Arial";
+                ctx.fillText(title, 450, 210);
                 ctx.fillStyle = "white"; ctx.font = "17px Arial";
-                ctx.fillText("Level 1 Complete", 450, 230); ctx.textAlign = "left";
+                ctx.fillText(subtitle, 450, 248); ctx.textAlign = "left";
             }
-            if (done && lives <= 0) {
-                ctx.fillStyle = "rgba(9,15,25,.85)"; ctx.fillRect(250, 165, 400, 100);
-                ctx.textAlign = "center"; ctx.fillStyle = "#ff7777"; ctx.font = "bold 28px Arial";
-                ctx.fillText("KITCHEN CLOSED", 450, 210);
-                ctx.fillStyle = "white"; ctx.font = "16px Arial"; ctx.fillText("Press R to retry", 450, 240); ctx.textAlign = "left";
+            function draw() {
+                background(); drawPlatforms(); drawStations(); drawObstacles();
+                drawGuide(); drawPlayer(); drawParticles();
+                if (done && step === stations.length) {
+                    drawOverlay(levelIndex === 0 ? "ORDER SERVED!" : "LEVEL 2 COMPLETE!",
+                        levels[levelIndex].recipe + " — Recipe completed", "#ffd166");
+                }
+                if (done && lives <= 0) drawOverlay("KITCHEN CLOSED", "Press R to retry this level", "#ff7777");
             }
-        }
-        function loop() {
-            frame++;
-            if (!done) { updateObstacles(); move(); }
-            draw(); requestAnimationFrame(loop);
-        }
-        window.addEventListener("keydown", e => {
-            if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
-            keys[e.key] = true;
-            if (e.repeat) return;
-            if (e.key.toLowerCase() === "e") activate();
-            if (e.key.toLowerCase() === "q") rotate();
-            if (e.key.toLowerCase() === "r") reset();
-        });
-        window.addEventListener("keyup", e => keys[e.key] = false);
-        $("activate").onclick = activate;
-        $("rotate").onclick = rotate;
-        $("restart").onclick = reset;
-        reset(); loop();
-    </script>
+            function loop() {
+                frame++;
+                if (!done) { updateObstacles(); move(); }
+                draw(); requestAnimationFrame(loop);
+            }
+            function changeLevel(n) {
+                if (n < 0 || n > 1 || n + 1 > unlocked) return;
+                levelIndex = n; reset();
+            }
+            window.addEventListener("keydown", e => {
+                if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
+                keys[e.key] = true;
+                if (e.repeat) return;
+                if (e.key.toLowerCase() === "e") activate();
+                if (e.key.toLowerCase() === "q") rotate();
+                if (e.key.toLowerCase() === "r") reset();
+            });
+            window.addEventListener("keyup", e => keys[e.key] = false);
+            $("activate").onclick = activate;
+            $("rotate").onclick = rotate;
+            $("restart").onclick = reset;
+            $("nextLevel").onclick = () => changeLevel(1);
+            reset(); loop();
+        </script>
+</body>
+
+</html>
+</script>
 </body>
 
 </html>
