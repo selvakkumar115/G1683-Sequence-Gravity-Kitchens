@@ -133,7 +133,7 @@
                 <h1>🍳 Sequence Gravity Kitchens</h1>
                 <div class="sub" id="levelName">LEVEL 1 — The First Order</div>
             </div>
-            <div class="sub">Phase 15: Visual Effects System</div>
+            <div class="sub">Phase 16: Sound & Audio System</div>
         </header>
         <section class="hud">
             <div class="stat">Recipe: <b id="recipe">Garden Soup</b></div>
@@ -153,15 +153,17 @@
             <button id="nextLevel">Next Level →</button>
             <button id="levelOne">Level 1</button>
             <button id="levelTwo">Level 2</button>
+            <button id="sound">🔊 Sound ON</button>
             <button id="help">? Controls</button>
         </div>
         <div id="message">Complete both recipes to finish the campaign!</div>
         <div id="helpPanel" class="instructions" hidden>
             <b>CONTROL GUIDE</b><br>
             Arrow keys: Move · Q: Rotate gravity · E: Activate station<br>
-            P: Pause / Resume · R: Restart · Collect glowing green orbs.
+            P: Pause / Resume · R: Restart · M: Toggle sound<br>
+            Collect glowing green orbs and avoid red hot obstacles.
         </div>
-        <div class="instructions">Arrow keys: Move · Q: Gravity · E: Activate · P: Pause · R: Restart</div>
+        <div class="instructions">Arrow keys: Move · Q: Gravity · E: Activate · P: Pause · R: Restart · M: Sound</div>
         <script>
             const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
             const $ = id => document.getElementById(id);
@@ -184,7 +186,40 @@
             let li = 0, stations = [], player, step, lives, gi, done, keys, particles, obstacles, frame, cooldown, energy, energyTick, ingredients, unlocked = 1;
             let score = 0, stars = 0, levelStart = 0, elapsed = 0, campaignWon = false, paused = false;
             let popups = [], stationPulse = [], shake = 0, gravityFlash = 0;
+            let audio = null, soundEnabled = true, ambienceTimer = null;
 
+            function initAudio() {
+                if (!audio) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) audio = new AC();
+                }
+                if (audio && audio.state === "suspended") audio.resume();
+            }
+            function tone(freq = 440, duration = .12, type = "sine", volume = .07, endFreq = null) {
+                if (!soundEnabled) return;
+                initAudio(); if (!audio) return;
+                const osc = audio.createOscillator(), gain = audio.createGain();
+                osc.type = type; osc.frequency.setValueAtTime(freq, audio.currentTime);
+                if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, audio.currentTime + duration);
+                gain.gain.setValueAtTime(volume, audio.currentTime);
+                gain.gain.exponentialRampToValueAtTime(.001, audio.currentTime + duration);
+                osc.connect(gain); gain.connect(audio.destination);
+                osc.start(); osc.stop(audio.currentTime + duration);
+            }
+            function sfx(name) {
+                if (!soundEnabled) return;
+                if (name === "collect") { tone(520, .12, "sine", .08, 850); setTimeout(() => tone(900, .1, "sine", .05), 80); }
+                if (name === "station") { tone(440, .12, "triangle", .07, 660); setTimeout(() => tone(660, .16, "triangle", .06, 880), 110); }
+                if (name === "gravity") { tone(280, .22, "sawtooth", .045, 720); }
+                if (name === "hit") { tone(170, .25, "square", .07, 65); }
+                if (name === "win") { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .3, "triangle", .07), i * 140)); }
+                if (name === "lose") { tone(300, .3, "triangle", .06, 180); setTimeout(() => tone(160, .4, "triangle", .06, 90), 250); }
+                if (name === "pause") { tone(500, .09, "sine", .04); }
+            }
+            function ambience() {
+                if (!soundEnabled || paused || done) return;
+                tone(110, .3, "sine", .008);
+            }
             function bestKey() { return "sgk_best_level_" + (li + 1); }
             function getBest() { return Number(localStorage.getItem(bestKey()) || 0); }
             function reset() {
@@ -213,9 +248,8 @@
             function activate() {
                 if (done || paused) return;
                 if (near(stations[step])) {
-                    const s = stations[step]; step++; addScore(250);
-                    burst(s.x + s.w / 2, s.y + s.h / 2, "#ffd166", 28);
-                    stationPulse.push({ x: s.x, y: s.y, w: s.w, h: s.h, life: 35 });
+                    const s = stations[step]; step++; addScore(250); sfx("station");
+                    burst(s.x + s.w / 2, s.y + s.h / 2, "#ffd166", 28); stationPulse.push({ x: s.x, y: s.y, w: s.w, h: s.h, life: 35 });
                     popup(s.x + s.w / 2, s.y - 10, "+250", "#ffd166");
                     if (step === stations.length) finishLevel();
                     else $("message").textContent = "Station completed! +250 points. Next: " + stations[step].name + ".";
@@ -228,7 +262,7 @@
                 const lifeBonus = lives * 150; addScore(timeBonus + lifeBonus);
                 stars = score >= 2200 ? 3 : score >= 1300 ? 2 : 1;
                 if (score > getBest()) localStorage.setItem(bestKey(), score);
-                popup(450, 80, "LEVEL COMPLETE!", "#8ff0b3");
+                sfx("win"); popup(450, 80, "LEVEL COMPLETE!", "#8ff0b3");
                 if (li === 0) { unlocked = 2; $("message").textContent = "🌟 Garden Soup complete! " + stars + "/3 stars. Level 2 unlocked!"; $("nextLevel").disabled = false; }
                 else { campaignWon = true; $("message").textContent = "🏆 CAMPAIGN COMPLETE! Both recipes successfully served!"; }
                 hud();
@@ -237,12 +271,13 @@
                 if (done || paused) return;
                 let cost = levels[li].cost;
                 if (energy < cost) { $("message").textContent = "Not enough energy! Collect green orbs or wait."; return; }
-                energy -= cost; gi = (gi + 1) % 4; gravityFlash = 24; burst(player.x + 17, player.y + 17, "#8bd5ff", 18);
-                popup(player.x + 17, player.y - 10, "GRAVITY: " + G[gi].name, "#8bd5ff");
-                hud(); $("message").textContent = "Gravity: " + G[gi].name;
+                energy -= cost; gi = (gi + 1) % 4; gravityFlash = 24; sfx("gravity");
+                burst(player.x + 17, player.y + 17, "#8bd5ff", 18);
+                popup(player.x + 17, player.y - 10, "GRAVITY: " + G[gi].name, "#8bd5ff"); hud();
+                $("message").textContent = "Gravity: " + G[gi].name;
             }
             function togglePause() {
-                if (done) return; paused = !paused; keys = {};
+                if (done) return; paused = !paused; keys = {}; sfx("pause");
                 $("pause").textContent = paused ? "▶ Resume" : "Ⅱ Pause";
                 $("message").textContent = paused ? "Game paused. Press P or Resume to continue." : "Game resumed!";
             }
@@ -254,7 +289,7 @@
                 ingredients.forEach(o => {
                     if (!o.taken && Math.hypot(player.x + 17 - o.x, player.y + 17 - o.y) < 28) {
                         o.taken = true; energy = Math.min(levels[li].maxEnergy, energy + 25); addScore(100);
-                        burst(o.x, o.y, "#62e6a1", 25); popup(o.x, o.y - 12, "+100 SCORE", "#62e6a1");
+                        sfx("collect"); burst(o.x, o.y, "#62e6a1", 25); popup(o.x, o.y - 12, "+100 SCORE", "#62e6a1");
                         $("message").textContent = "Energy collected! +25 energy, +100 score.";
                     }
                 }); hud();
@@ -265,8 +300,8 @@
             function damage() {
                 if (cooldown || done) return;
                 lives--; cooldown = 80; player.x = 35; player.y = 400; player.vx = 0; player.vy = 0;
-                shake = 13; burst(55, 410, "#ff6464", 25); popup(70, 380, "-1 LIFE", "#ff6464"); hud();
-                if (lives <= 0) { done = true; $("message").textContent = "Game over! Press R to retry."; }
+                shake = 13; sfx("hit"); burst(55, 410, "#ff6464", 25); popup(70, 380, "-1 LIFE", "#ff6464"); hud();
+                if (lives <= 0) { done = true; sfx("lose"); $("message").textContent = "Game over! Press R to retry."; }
                 else $("message").textContent = "Hazard collision! Lives remaining: " + lives;
             }
             function physics() {
@@ -316,22 +351,18 @@
             }
             function drawIngredients() {
                 ingredients.forEach(o => {
-                    if (o.taken) return;
-                    let pulse = 1 + Math.sin(frame * .12) * .18;
-                    ctx.save(); ctx.translate(o.x, o.y); ctx.scale(pulse, pulse);
-                    ctx.shadowBlur = 18; ctx.shadowColor = "#62e6a1";
+                    if (o.taken) return; let pulse = 1 + Math.sin(frame * .12) * .18;
+                    ctx.save(); ctx.translate(o.x, o.y); ctx.scale(pulse, pulse); ctx.shadowBlur = 18; ctx.shadowColor = "#62e6a1";
                     ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fillStyle = "#62e6a1"; ctx.fill(); ctx.shadowBlur = 0;
-                    ctx.fillStyle = "#123b2a"; ctx.font = "bold 14px Arial"; ctx.textAlign = "center"; ctx.fillText("+", 0, 5);
-                    ctx.restore();
-                });
-                ctx.textAlign = "left";
+                    ctx.fillStyle = "#123b2a"; ctx.font = "bold 14px Arial"; ctx.textAlign = "center"; ctx.fillText("+", 0, 5); ctx.restore();
+                }); ctx.textAlign = "left";
             }
             function drawPlayer() {
                 let bob = Math.sin(frame * .18) * 2;
                 ctx.globalAlpha = cooldown > 0 && Math.floor(frame / 5) % 2 === 0 ? .35 : 1;
-                ctx.shadowBlur = 12; ctx.shadowColor = "#ffd166";
-                ctx.fillStyle = "#ffd166"; ctx.fillRect(player.x, player.y + bob, player.w, player.h);
-                ctx.shadowBlur = 0; ctx.font = "24px Arial"; ctx.textAlign = "center"; ctx.fillText("🧺", player.x + 17, player.y + 27 + bob);
+                ctx.shadowBlur = 12; ctx.shadowColor = "#ffd166"; ctx.fillStyle = "#ffd166";
+                ctx.fillRect(player.x, player.y + bob, player.w, player.h); ctx.shadowBlur = 0;
+                ctx.font = "24px Arial"; ctx.textAlign = "center"; ctx.fillText("🧺", player.x + 17, player.y + 27 + bob);
                 ctx.globalAlpha = 1; ctx.textAlign = "left";
             }
             function drawParticles() {
@@ -368,20 +399,30 @@
                 draw(); requestAnimationFrame(loop);
             }
             function changeLevel(n) { if (n < 0 || n > 1 || n + 1 > unlocked) return; li = n; reset(); }
+            function toggleSound() {
+                soundEnabled = !soundEnabled;
+                $("sound").textContent = soundEnabled ? "🔊 Sound ON" : "🔇 Sound OFF";
+                if (soundEnabled) { initAudio(); tone(600, .12, "sine", .05); }
+            }
             window.addEventListener("keydown", e => {
                 if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
                 if (e.key.toLowerCase() === "p") { if (!e.repeat) togglePause(); return; }
                 if (e.key.toLowerCase() === "r") { if (!e.repeat) reset(); return; }
+                if (e.key.toLowerCase() === "m") { if (!e.repeat) toggleSound(); return; }
                 if (paused || done) return;
                 keys[e.key] = true; if (e.repeat) return;
                 if (e.key.toLowerCase() === "e") activate();
                 if (e.key.toLowerCase() === "q") rotate();
             });
             window.addEventListener("keyup", e => keys[e.key] = false);
-            $("activate").onclick = activate; $("rotate").onclick = rotate; $("pause").onclick = togglePause;
-            $("restart").onclick = reset; $("nextLevel").onclick = () => changeLevel(1);
+            $("activate").onclick = () => { initAudio(); activate(); };
+            $("rotate").onclick = () => { initAudio(); rotate(); };
+            $("pause").onclick = togglePause; $("restart").onclick = reset;
+            $("nextLevel").onclick = () => changeLevel(1);
             $("levelOne").onclick = () => changeLevel(0); $("levelTwo").onclick = () => changeLevel(1);
+            $("sound").onclick = toggleSound;
             $("help").onclick = () => { $("helpPanel").hidden = !$("helpPanel").hidden; };
+            canvas.addEventListener("pointerdown", initAudio);
             reset(); loop();
         </script>
     </main>
